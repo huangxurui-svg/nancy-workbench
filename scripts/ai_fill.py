@@ -19,6 +19,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -52,26 +53,18 @@ def chat(messages, key, base, model, timeout=90):
         "messages": messages,
         "temperature": 0.3,
     }).encode("utf-8")
-    req = urllib.request.Request(
-        base.rstrip("/") + "/chat/completions",
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + key,
-            "Accept": "application/json",
-            "User-Agent": "nancy-workbench/1.0",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read().decode("utf-8")
-            status = r.status
-    except urllib.error.HTTPError as e:
-        print("  HTTP %s %s: %s" % (e.code, e.reason, e.read()[:300]))
-        raise
-    if not raw.strip():
-        print("  空响应，HTTP %s，URL %s" % (status, base.rstrip("/") + "/chat/completions"))
+    url = base.rstrip("/") + "/chat/completions"
+    cmd = [
+        "curl", "-sS", "-m", str(timeout), "-X", "POST", url,
+        "-H", "Content-Type: application/json",
+        "-H", "Accept: application/json",
+        "-H", "Authorization: Bearer " + key,
+        "--data-binary", "@-",
+    ]
+    p = subprocess.run(cmd, input=body, capture_output=True)
+    raw = p.stdout.decode("utf-8", "replace")
+    if p.returncode != 0 or not raw.strip():
+        print("  模型接口异常 rc=%s err=%s body=%s" % (p.returncode, p.stderr.decode()[:200], raw[:200]))
         raise ValueError("empty body")
     data = json.loads(raw)
     return (data.get("choices") or [{}])[0].get("message", {}).get("content", "")
