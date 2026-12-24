@@ -147,6 +147,96 @@
     margin-bottom: 14px;
   }
 
+  /* 折叠卡片：只显示主标题，点开才看内容 */
+  .card.fold { padding: 0; }
+  .card.fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 16px;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card.fold > summary::-webkit-details-marker { display: none; }
+  .card.fold > summary h2 {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.01em;
+    word-break: break-word;
+  }
+  .card.fold > summary::after {
+    content: '▸';
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .card.fold[open] > summary::after { content: '▾'; }
+  .card.fold > .fbody { padding: 0 16px 16px; }
+
+  /* 脑图总览 */
+  .maproot {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .maproot b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .maproot span { font-size: 12px; color: var(--muted); }
+  .mapgroup {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 14px;
+    background: var(--card);
+  }
+  .mapgroup > .gh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand-ink);
+  }
+  .mapgroup > .gh em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .mapitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .mapitem:last-child { margin-bottom: 0; }
+  .mapitem .tg {
+    flex: 0 0 auto;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--muted);
+  }
+  .mapitem .tg.push { background: var(--warn-soft); color: var(--warn-ink); }
+  .mapitem .tg.new { background: var(--brand-soft); color: var(--brand-ink); }
+
   .chead {
     display: flex;
     align-items: center;
@@ -939,6 +1029,7 @@
   var DEFAULT_TERM = '(heart failure[Title/Abstract] OR cardiomyopathy[Title/Abstract] OR coronary artery disease[Title/Abstract] OR hyperlipidemia[Title/Abstract] OR dyslipidemia[Title/Abstract])';
   var TABS = [
     { id: 'home', name: '今天', ic: '◎' },
+    { id: 'map', name: '脑图', ic: '◈' },
     { id: 'work', name: '工作', ic: '◆' },
     { id: 'life', name: '生活', ic: '☀' },
     { id: 'family', name: '家庭', ic: '⌂' },
@@ -1547,7 +1638,15 @@
     if (box) box.innerHTML = PUSH_CACHE[file];
   }
 
-  function pushSection(module, title, hint, extra, pre) {
+  /* 折叠卡片外壳：默认收起，只露主标题 */
+  function foldCard(title, hint, inner, id) {
+    return '<details class="card fold"' + (id ? ' id="' + id + '"' : '') + '>' +
+      '<summary><h2>' + title + '</h2><span class="aside">' + esc(hint || '') + '</span></summary>' +
+      '<div class="fbody">' + inner + '</div>' +
+      '</details>';
+  }
+
+  function pushSection(module, title, hint, extra, pre, secId) {
     var items = (PUSH_INDEX || []).filter(function (f) { return f.module === module; });
     var body;
 
@@ -1563,12 +1662,8 @@
       items.slice(0, 3).forEach(function (f) { loadPushFile(f.file); });
     }
 
-    return '<section class="card">' +
-      '<div class="chead"><h2>' + title + '</h2><span class="aside">' + esc(hint || '每日 07:30 自动生成') + '</span></div>' +
-      (pre || '') +
-      body +
-      (extra || '') +
-      '</section>';
+    return foldCard(title, hint || '每日 07:30 自动生成',
+      (pre || '') + body + (extra || ''), secId);
   }
 
   /* ---------------- 文献实时拉取（浏览器直连 PubMed，不依赖电脑） ---------------- */
@@ -2872,6 +2967,83 @@
       '</div>';
   }
 
+  /* ---------------- 页面：脑图总览 ---------------- */
+
+  var MAP_GROUPS = [
+    {
+      title: '工作',
+      items: [
+        { t: '临床 · 每日进展', tag: '推送', cls: 'push', view: 'work', sec: 'sec-clinical' },
+        { t: '每日文献雷达', tag: '推送', cls: 'push', view: 'work', sec: 'sec-radar' },
+        { t: '心内科每日学习', tag: '推送', cls: 'push', view: 'work', sec: 'sec-study' },
+        { t: '患者科普 · 每日选题库', tag: '推送', cls: 'push', view: 'work', sec: 'sec-patient' },
+        { t: '科研 · 论文进度', tag: '工作台', cls: '', view: 'work', sec: 'sec-projects' },
+        { t: '副高考试 · 2027.7', tag: '倒计时', cls: '', view: 'work', sec: 'sec-exam' },
+        { t: '教学 · 质量台账', tag: '月报', cls: '', view: 'work', sec: 'sec-teach' },
+        { t: '国际医疗 · 兼职', tag: '工作台', cls: '', view: 'work', sec: 'sec-intl' }
+      ]
+    },
+    {
+      title: '生活',
+      items: [
+        { t: '英语 · 每日打卡', tag: '推送', cls: 'push', view: 'life', sec: 'sec-english' },
+        { t: '新闻 · 每日资讯', tag: '推送', cls: 'push', view: 'life', sec: 'sec-toutiao' },
+        { t: '医药投资 · 金融简讯', tag: '推送', cls: 'push', view: 'life', sec: 'sec-finance' },
+        { t: '运动 · 美容护理', tag: '每周', cls: '', view: 'life', sec: 'sec-care' },
+        { t: '早睡 · 健康饮食', tag: '每日', cls: '', view: 'life', sec: 'sec-health' },
+        { t: '饮食清单', tag: '记录', cls: 'new', view: 'life', sec: 'mealsCard' },
+        { t: '费用清单', tag: '记录', cls: 'new', view: 'life', sec: 'sec-costs' }
+      ]
+    },
+    {
+      title: '家庭',
+      items: [
+        { t: '甲甲 · 学习', tag: '工作台', cls: '', view: 'family', sec: '' },
+        { t: '妈妈 · 健康', tag: '工作台', cls: '', view: 'family', sec: '' },
+        { t: '每周家庭总结', tag: '每周', cls: '', view: 'family', sec: '' }
+      ]
+    },
+    {
+      title: '复盘',
+      items: [
+        { t: '本周实时概览', tag: '统计', cls: '', view: 'review', sec: '' },
+        { t: '历史周报与备注', tag: '周报', cls: '', view: 'review', sec: '' }
+      ]
+    }
+  ];
+
+  function renderMap() {
+    var writing = S.projects.filter(function (p) { return !p.done; }).length;
+    return '<div class="page">' +
+      phead('脑图', '一屏看全部 ｜ 点任意一项直达') +
+      '<button class="maproot" data-tab="home">' +
+        '<b>首页「今天」</b><span>今日待办 · 今日推送 · 打卡</span>' +
+      '</button>' +
+      MAP_GROUPS.map(function (g) {
+        return '<div class="mapgroup">' +
+          '<div class="gh"><span>' + g.title + '</span><em>' + g.items.length + ' 项</em></div>' +
+          g.items.map(function (it) {
+            return '<button class="mapitem" data-act="map-go" data-view="' + it.view + '" data-sec="' + (it.sec || '') + '">' +
+              '<span>' + it.t + '</span>' +
+              '<span class="tg ' + (it.cls || '') + '">' + it.tag + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+      }).join('') +
+      '<p class="hint">科研共 ' + writing + ' 个在写课题 ｜ 每日 07:30 云端自动更新</p>' +
+      '</div>';
+  }
+
+  function goSec(v, sec) {
+    view = v;
+    render();
+    if (!sec) { window.scrollTo(0, 0); return; }
+    var el = document.getElementById(sec);
+    if (!el) { window.scrollTo(0, 0); return; }
+    if (el.tagName === 'DETAILS') el.open = true;
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+  }
+
   function renderWorkBoard() {
     var projs = S.projects.filter(function (p) { return !p.done; });
     var nodes = S.timeline.filter(function (t) { return t.module === 'exam'; })
@@ -2888,21 +3060,21 @@
       phead('工作', '临床 · 科研 · 备考 · 教学 · 国际医疗') +
 
       pushSection('radar', '📡 每日文献雷达', '每日 3 篇 ｜ AI教学 → 心衰临床 → 机器学习', '',
-        liveSection('radar')) +
+        liveSection('radar'), 'sec-radar') +
 
       pushSection('study', '🫀 心内科每日学习', '每日 1 条 ｜ 指南要点 · 临床易错 · 副高考点',
-        '<div id="studyFavs">' + studyFavsHtml() + '</div>') +
+        '<div id="studyFavs">' + studyFavsHtml() + '</div>', '', 'sec-study') +
 
       pushSection('clinical', '1 · 临床 · 每日进展', 'PubMed 近 7 天 ｜ 五方向全覆盖', '',
-        liveSection('clinical')) +
+        liveSection('clinical'), 'sec-clinical') +
 
-      '<section class="card">' +
+      '<section class="card" id="sec-projects">' +
         '<div class="chead"><h2>2 · 科研 · 论文进度</h2><span class="aside">' + projs.length + ' 个课题</span></div>' +
         (projs.length ? projs.map(roProject).join('') : '<p class="empty">暂无课题</p>') +
         '<div class="pacts" style="margin-top:10px"><button class="btn-ghost" data-act="go-research">查看文献拆解</button></div>' +
       '</section>' +
 
-      '<section class="card">' +
+      '<section class="card" id="sec-exam">' +
         '<div class="chead"><h2>3 · 副高考试 · 2027.7</h2><span class="aside">距考试 ' + countdown() + ' 天</span></div>' +
         '<div class="cdwrap" style="margin-bottom:12px">' +
           '<div class="cdnum">' + countdown() + '</div>' +
@@ -2911,21 +3083,21 @@
         '</div>' + examList +
       '</section>' +
 
-      '<section class="card">' +
+      '<section class="card" id="sec-teach">' +
         '<div class="chead"><h2>4 · 教学 · 质量台账</h2></div>' +
         '<p class="pnext">每月 7 号：完成上月质量台账填报。</p>' +
         '<p class="pnext">每月 15 号：自查台账完整性，补齐缺项。</p>' +
         '<p class="m2">教学秘书相关事项统一在二期的时间线中管理。</p>' +
       '</section>' +
 
-      '<section class="card">' +
+      '<section class="card" id="sec-intl">' +
         '<div class="chead"><h2>5 · 国际医疗 · 兼职</h2></div>' +
         '<p class="pnext">每周一：确认本周国际医疗门诊与会诊排班。</p>' +
         '<p class="m2">有临时事项时，二期可在时间线中单独记录。</p>' +
       '</section>' +
 
       pushSection('patient', '🩺 患者科普 ｜ 每日选题库', '每日 2 个选题 ｜ 高血压 · 降脂优先',
-        '<div id="patientSummary">' + patientSummaryHtml() + '</div>') +
+        '<div id="patientSummary">' + patientSummaryHtml() + '</div>', '', 'sec-patient') +
       '</div>';
   }
 
@@ -3368,8 +3540,7 @@
         '<div class="barlbl">' + t.k.slice(5).replace('-', '/') + '</div></div>';
     }).join('');
 
-    return '<section class="card" id="mealsCard">' +
-      '<div class="chead"><h2>6 · 🍽️ 饮食清单</h2><span class="aside">当日合计 ' + yuan(mealSum(dk)) + '</span></div>' +
+    return foldCard('6 · 🍽️ 饮食清单', '当日合计 ' + yuan(mealSum(dk)),
       '<div class="addrow" style="margin-bottom:10px">' +
         '<input class="mini-date" type="date" data-field="meal-date" value="' + esc(dk) + '">' +
         '<span class="hint" style="margin:0">价格留空不计入统计</span>' +
@@ -3386,8 +3557,8 @@
         '<button class="btn-primary" type="submit">添加</button>' +
       '</form>' +
       '<div class="livelbl" style="margin-top:14px">最近 7 天餐饮花费</div>' +
-      '<div class="bars">' + bars + '</div>' +
-      '</section>';
+      '<div class="bars">' + bars + '</div>',
+      'mealsCard');
   }
 
   function costCats() {
@@ -3426,8 +3597,7 @@
           '<button class="del" data-act="cost-del" data-id="' + c.id + '">×</button></li>';
       }).join('');
 
-    return '<section class="card">' +
-      '<div class="chead"><h2>7 · 💰 费用清单</h2><span class="aside">只做大类汇总</span></div>' +
+    return foldCard('7 · 💰 费用清单', '只做大类汇总',
       lines +
       '<form class="addrow" data-act="cost-add">' +
         '<select name="cat" class="mini-sel">' + costCats().map(function (c) {
@@ -3439,8 +3609,7 @@
         '<button class="btn-primary" type="submit">记一笔</button>' +
       '</form>' +
       (detail ? '<ul class="todo" style="margin-top:10px">' + detail + '</ul>'
-        : '<p class="empty">本月暂无手动记录</p>') +
-      '</section>';
+        : '<p class="empty">本月暂无手动记录</p>'), 'sec-costs');
   }
 
   function renderLife() {
@@ -3450,36 +3619,22 @@
     return '<div class="page">' +
       phead('生活', '英语 · 资讯 · 自我照料') +
 
-      '<section class="card">' +
-        '<div class="chead"><h2>1 · 英语 · 每日打卡</h2><span class="aside">心内术语 5 个 + 短语 3 个</span></div>' +
-        checkChip('english') +
-      '</section>' +
-      pushSection('english', '今日素材', '每天自动换题') +
+      pushSection('english', '1 · 英语 · 每日打卡', '心内术语 5 个 + 短语 3 个', checkChip('english'), '', 'sec-english') +
 
-      '<section class="card">' +
-        '<div class="chead"><h2>2 · 新闻 · 每日资讯</h2><span class="aside">每日 07:30</span></div>' +
-      '</section>' +
-      pushSection('toutiao', '国内外资讯', '国内 + 国际') +
+      pushSection('toutiao', '2 · 新闻 · 每日资讯', '国内 + 国际', '', '', 'sec-toutiao') +
 
-      '<section class="card">' +
-        '<div class="chead"><h2>3 · 医药投资向金融简讯</h2><span class="aside">每日 07:30</span></div>' +
-        '<p class="m2">仅行业资讯摘要，不构成任何投资建议。</p>' +
-      '</section>' +
-      pushSection('finance', '医药与器械动态', '每日 07:30 自动生成') +
+      pushSection('finance', '3 · 医药投资向金融简讯', '医药与器械动态 ｜ 每日 07:30',
+        '', '<p class="m2">仅行业资讯摘要，不构成任何投资建议。</p>', 'sec-finance') +
 
-      '<section class="card">' +
-        '<div class="chead"><h2>4 · 运动、美容护理</h2><span class="aside">每日常驻</span></div>' +
+      foldCard('4 · 运动、美容护理', '每日常驻',
         '<p class="pnext">运动：每周至少一次中等强度有氧，别堆到周末补。</p>' +
         '<p class="pnext">美容：每周一次基础护理，日常防晒不要省。</p>' +
-        checkChip('exercise') + checkChip('beauty') +
-      '</section>' +
+        checkChip('exercise') + checkChip('beauty'), 'sec-care') +
 
-      '<section class="card">' +
-        '<div class="chead"><h2>5 · 早睡、健康饮食</h2><span class="aside">每日常驻</span></div>' +
+      foldCard('5 · 早睡、健康饮食', '每日常驻',
         '<p class="pnext">早睡：22:30 放下手机上床，保证充足睡眠。</p>' +
         '<p class="pnext">健康饮食：三餐规律，少盐少油炸，每天一份蔬果。</p>' +
-        checkChip('sleep') + checkChip('diet') +
-      '</section>' +
+        checkChip('sleep') + checkChip('diet'), 'sec-health') +
 
       renderMealsCard() +
       renderCostsCard() +
@@ -3569,6 +3724,7 @@
     renderNav();
     document.getElementById('sideDate').textContent = fmtDate(new Date());
     if (view === 'home') main.innerHTML = renderHomeBoard();
+    else if (view === 'map') main.innerHTML = renderMap();
     else if (view === 'work') main.innerHTML = renderWorkBoard();
     else if (view === 'research') main.innerHTML = renderResearch();
     else if (view === 'project') main.innerHTML = renderProject();
@@ -3598,6 +3754,11 @@
     var id = el.dataset.id;
     var k = todayKey();
     var dv = ensureDay(k);
+
+    if (act === 'map-go') {
+      goSec(el.dataset.view || 'home', el.dataset.sec || '');
+      return;
+    }
 
     if (act === 'bind-pick') {
       var pid = el.dataset.pid, bpm = el.dataset.pmid;
