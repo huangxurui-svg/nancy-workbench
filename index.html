@@ -3111,18 +3111,16 @@
         '</div>' + examList,
         'sec-exam') +
 
-      '<section class="card" id="sec-teach">' +
-        '<div class="chead"><h2>4 · 教学 · 质量台账</h2></div>' +
+      foldCard('4 · 教学 · 质量台账', '每月 7 号填报 ｜ 15 号自查',
         '<p class="pnext">每月 7 号：完成上月质量台账填报。</p>' +
         '<p class="pnext">每月 15 号：自查台账完整性，补齐缺项。</p>' +
-        '<p class="m2">教学秘书相关事项统一在二期的时间线中管理。</p>' +
-      '</section>' +
+        '<p class="m2">教学秘书相关事项统一在二期的时间线中管理。</p>',
+        'sec-teach') +
 
-      '<section class="card" id="sec-intl">' +
-        '<div class="chead"><h2>5 · 国际医疗 · 兼职</h2></div>' +
+      foldCard('5 · 国际医疗 · 兼职', '每周一确认门诊与会诊排班',
         '<p class="pnext">每周一：确认本周国际医疗门诊与会诊排班。</p>' +
-        '<p class="m2">有临时事项时，二期可在时间线中单独记录。</p>' +
-      '</section>' +
+        '<p class="m2">有临时事项时，二期可在时间线中单独记录。</p>',
+        'sec-intl') +
 
       pushSection('patient', '🩺 患者科普 ｜ 每日选题库', '每日 2 个选题 ｜ 高血压 · 降脂优先',
         '<div id="patientSummary">' + patientSummaryHtml() + '</div>', '', 'sec-patient') +
