@@ -145,37 +145,61 @@
     border-radius: var(--radius);
     padding: 16px;
     margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(17, 18, 22, 0.04);
   }
 
   /* 折叠卡片：只显示主标题，点开才看内容 */
-  .card.fold { padding: 0; }
+  .card.fold { padding: 0; overflow: hidden; }
   .card.fold > summary {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 15px 16px;
+    padding: 14px 16px;
     cursor: pointer;
     list-style: none;
     -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease;
   }
   .card.fold > summary::-webkit-details-marker { display: none; }
-  .card.fold > summary h2 {
+  .card.fold > summary:active { background: var(--bg); }
+  .card.fold > summary .fhead {
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .card.fold > summary h2 {
+    font-size: 15px;
     font-weight: 600;
     margin: 0;
+    line-height: 1.35;
     letter-spacing: 0.01em;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card.fold > summary .fsub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .card.fold > summary::after {
-    content: '▸';
+    content: '';
     flex: 0 0 auto;
-    color: var(--muted);
-    font-size: 12px;
+    width: 8px;
+    height: 8px;
+    border-right: 1.6px solid var(--muted);
+    border-bottom: 1.6px solid var(--muted);
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform 0.18s ease;
   }
-  .card.fold[open] > summary::after { content: '▾'; }
-  .card.fold > .fbody { padding: 0 16px 16px; }
+  .card.fold[open] > summary::after { transform: rotate(-135deg) translate(-1px, -1px); }
+  .card.fold[open] > summary { border-bottom: 1px solid var(--line); }
+  .card.fold > .fbody { padding: 14px 16px 16px; }
 
   /* 脑图总览 */
   .maproot {
@@ -193,11 +217,12 @@
   .maproot b { display: block; font-size: 16px; margin-bottom: 4px; }
   .maproot span { font-size: 12px; color: var(--muted); }
   .mapgroup {
-    border: 1px dashed var(--line-strong);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 12px;
     margin-bottom: 14px;
     background: var(--card);
+    box-shadow: 0 1px 2px rgba(17, 18, 22, 0.04);
   }
   .mapgroup > .gh {
     display: flex;
@@ -216,15 +241,18 @@
     gap: 10px;
     width: 100%;
     text-align: left;
-    border: 0;
-    background: var(--bg);
+    border: 1px solid var(--line);
+    background: var(--card);
     color: var(--text);
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 13px 14px;
     margin-bottom: 8px;
     font-size: 14px;
+    line-height: 1.4;
     cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
   }
+  .mapitem:active { background: var(--bg); transform: scale(0.99); }
   .mapitem:last-child { margin-bottom: 0; }
   .mapitem .tg {
     flex: 0 0 auto;
@@ -1641,7 +1669,9 @@
   /* 折叠卡片外壳：默认收起，只露主标题 */
   function foldCard(title, hint, inner, id) {
     return '<details class="card fold"' + (id ? ' id="' + id + '"' : '') + '>' +
-      '<summary><h2>' + title + '</h2><span class="aside">' + esc(hint || '') + '</span></summary>' +
+      '<summary><span class="fhead"><h2>' + title + '</h2>' +
+      (hint ? '<span class="fsub">' + esc(hint) + '</span>' : '') +
+      '</span></summary>' +
       '<div class="fbody">' + inner + '</div>' +
       '</details>';
   }
