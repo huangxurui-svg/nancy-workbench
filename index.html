@@ -3098,20 +3098,18 @@
       pushSection('clinical', '1 · 临床 · 每日进展', 'PubMed 近 7 天 ｜ 五方向全覆盖', '',
         liveSection('clinical'), 'sec-clinical') +
 
-      '<section class="card" id="sec-projects">' +
-        '<div class="chead"><h2>2 · 科研 · 论文进度</h2><span class="aside">' + projs.length + ' 个课题</span></div>' +
+      foldCard('2 · 科研 · 论文进度', projs.length + ' 个课题',
         (projs.length ? projs.map(roProject).join('') : '<p class="empty">暂无课题</p>') +
-        '<div class="pacts" style="margin-top:10px"><button class="btn-ghost" data-act="go-research">查看文献拆解</button></div>' +
-      '</section>' +
+        '<div class="pacts" style="margin-top:10px"><button class="btn-ghost" data-act="go-research">查看文献拆解</button></div>',
+        'sec-projects') +
 
-      '<section class="card" id="sec-exam">' +
-        '<div class="chead"><h2>3 · 副高考试 · 2027.7</h2><span class="aside">距考试 ' + countdown() + ' 天</span></div>' +
+      foldCard('3 · 副高考试 · 2027.7', '距考试 ' + countdown() + ' 天',
         '<div class="cdwrap" style="margin-bottom:12px">' +
           '<div class="cdnum">' + countdown() + '</div>' +
           '<div><div class="cdlabel">天后 · 浙江省卫生高级专业实践能力考试</div>' +
           '<div class="m2">预计 2027 年 7 月初，最终以官方公告为准</div></div>' +
-        '</div>' + examList +
-      '</section>' +
+        '</div>' + examList,
+        'sec-exam') +
 
       '<section class="card" id="sec-teach">' +
         '<div class="chead"><h2>4 · 教学 · 质量台账</h2></div>' +
