@@ -1,0 +1,4194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f6">
+<title>nancy的工作台</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg: #F4F5F7;
+    --card: #FFFFFF;
+    --line: rgba(17, 18, 22, 0.10);
+    --line-strong: rgba(17, 18, 22, 0.20);
+    --text: #17181C;
+    --muted: #5F6169;
+    --brand: #0E9F6E;
+    --brand-soft: #E8F6EF;
+    --brand-ink: #075E45;
+    --warn-soft: #FDF3E2;
+    --warn-ink: #8A5A00;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101114;
+      --card: #191A1E;
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.20);
+      --text: #ECEDF0;
+      --muted: #A0A2AA;
+      --brand: #2ECB8B;
+      --brand-soft: #10382B;
+      --brand-ink: #8FF0C6;
+      --warn-soft: #3A2A10;
+      --warn-ink: #F0C173;
+    }
+  }
+
+  html, body { margin: 0; padding: 0; height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- 侧边栏 ---------- */
+  .side {
+    width: 216px;
+    flex: 0 0 216px;
+    padding: 24px 12px;
+    border-right: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0 10px 20px;
+  }
+
+  .brand small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+
+  .nav button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .nav button:hover { background: var(--line); }
+
+  .nav button.on {
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+
+  .nav .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; opacity: 0.5;
+  }
+
+  .side-foot {
+    margin-top: auto;
+    padding: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ---------- 主区域 ---------- */
+  main { flex: 1; min-width: 0; padding: 30px 32px 80px; }
+
+  .page { max-width: 720px; margin: 0 auto; }
+
+  .phead { margin-bottom: 20px; }
+
+  .phead h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .phead p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .chead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .chead h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+
+  .chead .aside { font-size: 12px; color: var(--muted); }
+
+  .badge {
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge.plain { background: var(--bg); color: var(--muted); }
+
+  .empty { margin: 0; padding: 8px 0; font-size: 13px; color: var(--muted); }
+
+  .hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+  /* ---------- 待办 ---------- */
+  .todo { list-style: none; margin: 0; padding: 0; }
+
+  .todo li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .todo li:last-child { border-bottom: 0; }
+
+  .ck {
+    width: 20px; height: 20px;
+    flex: 0 0 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line-strong);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #fff;
+    padding: 0;
+  }
+
+  .todo li.done .ck { background: var(--brand); border-color: var(--brand); }
+
+  .todo .txt { flex: 1; min-width: 0; word-break: break-word; }
+
+  .todo li.done .txt { color: var(--muted); text-decoration: line-through; }
+
+  .todo .txt[contenteditable]:focus {
+    outline: 1px dashed var(--line-strong);
+    border-radius: 6px;
+  }
+
+  .danger { color: #D14343; }
+
+  .pnext { font-size: 14px; line-height: 1.65; margin: 0 0 8px; color: var(--text); word-break: break-word; }
+
+  .selflist { margin: 4px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.8; color: var(--text); }
+  .selflist li { margin-bottom: 4px; word-break: break-word; }
+
+  .steps { display: flex; overflow-x: auto; gap: 0; margin-top: 10px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .step { position: relative; flex: 0 0 auto; padding: 6px 14px 6px 12px; font-size: 12px; color: var(--muted); border-left: 3px solid var(--line); background: var(--soft); }
+  .step:first-child { border-radius: 8px 0 0 8px; }
+  .step:last-child { border-radius: 0 8px 8px 0; }
+  .step.done { color: var(--muted); border-left-color: var(--line); }
+  .step.now { color: var(--primary); font-weight: 600; border-left-color: var(--primary); background: var(--soft); }
+  .step.now .stepname { color: var(--primary); }
+  .stepnow { display: inline-block; margin-left: 6px; font-size: 11px; padding: 0 5px; border-radius: 6px; background: var(--primary); color: #fff; font-weight: 500; }
+
+  .rtags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+  .rtag { font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); min-height: 34px; }
+  .rtag.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 2px 0 12px; }
+  .kpi { background: var(--brand-soft); border-radius: 10px; padding: 10px 12px; }
+  .kpi .kn { font-size: 12px; color: var(--muted); }
+  .kpi .kv { font-size: 20px; font-weight: 600; line-height: 1.35; }
+  .kpi .ku { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+  .catline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .catline:last-child { border-bottom: 0; }
+  .catline .cv { font-size: 12px; color: var(--muted); text-align: right; }
+  .wknote { width: 100%; min-height: 64px; margin-top: 6px; font-size: 13px; }
+  .wkfav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  .livebar { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.55; }
+  .livegrp { margin-bottom: 10px; }
+  .livelbl { font-size: 12px; font-weight: 600; color: var(--brand-ink); margin: 8px 0 6px; }
+  .liveitem { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; margin-bottom: 12px; }
+  .livetitle { font-size: 14px; line-height: 1.5; word-break: break-word; }
+  .livemeta { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+  .livemeta a { color: var(--brand-ink); }
+
+  .mealgrp { margin-bottom: 10px; }
+  .mealrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .mealrow .rt { flex: 1 1 120px; min-width: 90px; border: 1px solid var(--line); padding: 6px 8px; background: var(--bg); }
+  .mealrow .mini-price { flex: 0 0 76px; max-width: 76px; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; padding: 6px 2px 0; }
+  .barcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+  .bar { width: 100%; max-width: 34px; border-radius: 5px 5px 0 0; background: var(--brand); opacity: .85; }
+  .barlbl { font-size: 10px; color: var(--muted); }
+  .sumrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .sumrow:last-child { border-bottom: 0; }
+  .sumrow .sv { font-weight: 600; }
+  .sumrow .sm { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 99; padding: 16px; }
+  .modalbox { width: 100%; max-width: 520px; background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+  .modalbox h3 { font-size: 16px; margin-bottom: 8px; }
+  .modalopts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .modalopt { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); font-size: 14px; color: var(--text); }
+  @media (min-width: 720px) { .modal { align-items: center; } }
+
+  .abs { margin: 6px 0 2px; }  .abs > summary { cursor: pointer; font-size: 13px; color: var(--primary); padding: 6px 0; list-style: none; }
+  .abs > summary::-webkit-details-marker { display: none; }
+  .abs > summary::before { content: '▸ '; }
+  .abs[open] > summary::before { content: '▾ '; }
+  .absbody { font-size: 13px; line-height: 1.7; color: var(--muted); background: var(--soft); border-radius: 10px; padding: 10px 12px; margin-top: 4px; word-break: break-word; }
+
+  .bbody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rt {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    min-height: 28px;
+  }
+
+  .rt:focus { border-color: var(--line); background: var(--bg); }
+
+  .rt-en {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+  }
+
+  .t-en {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.45;
+  }
+
+  .proj-name.en {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    border-bottom: 0;
+    margin-top: 2px;
+  }
+
+  .addrow { flex-wrap: wrap; }
+
+  .cat {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .del {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 8px;
+    opacity: 0.7;
+  }
+
+  .del:hover { opacity: 1; }
+
+  /* ---------- 输入行 ---------- */
+  .addrow { display: flex; gap: 8px; margin-top: 10px; }
+
+  .addrow input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    outline: none;
+  }
+
+  .addrow input[type="text"]:focus { border-color: var(--brand); }
+
+  .btn-primary {
+    padding: 10px 16px;
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-primary:active { transform: translateY(1px); }
+
+  .btn-ghost {
+    padding: 9px 14px;
+    min-height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .btn-danger { color: #D14343; border-color: rgba(209, 67, 67, 0.4); }
+
+  textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  textarea:focus { border-color: var(--brand); }
+
+  select, input[type="date"] {
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    outline: none;
+  }
+
+  /* ---------- 打卡 ---------- */
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+
+  .chip {
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .chip .cname { font-size: 14px; font-weight: 500; }
+  .chip .sub { font-size: 11px; color: var(--muted); }
+
+  .chip.on {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .chip.on .cname { color: var(--brand-ink); }
+
+  /* ---------- 推送 ---------- */
+  .pushrow { margin-bottom: 12px; }
+  .pushrow:last-child { margin-bottom: 0; }
+
+  .pushrow label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .pushrow label b { color: var(--text); font-weight: 500; }
+
+  /* ---------- 提醒条 ---------- */
+  .banner {
+    background: var(--warn-soft);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--warn-ink);
+  }
+
+  .banner div + div { margin-top: 4px; }
+
+  /* ---------- 论文 ---------- */
+  .paper {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .paper:last-child { border-bottom: 0; }
+
+  .paper .ptitle {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .paper .ptitle input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    padding: 2px 4px;
+  }
+
+  .paper .ptitle input:focus { border-color: var(--line); background: var(--bg); outline: none; }
+
+  .paper .prow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .stage-bar { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+
+  .stage {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .stage.on {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+
+  /* ---------- 质管 ---------- */
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .qa-item {
+    text-align: left;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  .qa-item b { display: block; font-size: 14px; font-weight: 500; }
+
+  .qa-item span { font-size: 11px; color: var(--muted); }
+
+  .qa-item.on { background: var(--brand-soft); border-color: var(--brand); }
+  .qa-item.on b { color: var(--brand-ink); }
+
+  /* ---------- 进度 ---------- */
+  .bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+
+  .bar i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+
+  .kv { display: flex; align-items: baseline; gap: 6px; }
+
+  .kv .num { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .kv .unit { font-size: 12px; color: var(--muted); }
+
+  /* ---------- 日报 ---------- */
+  .srcline { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .termrow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .termrow input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    outline: none;
+    font-size: 13px;
+  }
+
+  .termrow input:focus { border-color: var(--brand); }
+
+  .paper-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .paper-item:last-child { border-bottom: 0; }
+
+  .pmeta { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+
+  .jname { font-size: 12px; font-weight: 600; color: var(--brand-ink); }
+
+  .pmeta .m2 { font-size: 11px; color: var(--muted); }
+
+  .rtitle { font-size: 14px; font-weight: 500; line-height: 1.45; margin-bottom: 5px; }
+
+  .pab {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    word-break: break-word;
+  }
+
+  .pacts { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+
+  .linkbtn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .linkbtn:active { background: var(--bg); }
+
+  .linkbtn:hover { color: var(--brand-ink); }
+
+  .decomp {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+
+  .decomp label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 8px 0 4px;
+  }
+
+  .decomp label:first-child { margin-top: 0; }
+
+  .decomp textarea { background: var(--card); font-size: 13px; }
+
+  .news-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .news-item:last-child { border-bottom: 0; }
+
+  .news-t { font-size: 14px; font-weight: 500; margin-bottom: 3px; word-break: break-word; }
+
+  .news-n { font-size: 12px; color: var(--muted); line-height: 1.6; word-break: break-word; }
+
+  .msg { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+
+  .searchbox {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    outline: none;
+    font-size: 15px;
+  }
+
+  .searchbox:focus { border-color: var(--brand); }
+
+  .sres-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+
+  .sres-item:last-child { border-bottom: 0; }
+  .sres-m { font-size: 12px; color: var(--muted); }
+  .sres-t { font-size: 14px; word-break: break-word; }
+
+  /* ---------- 科研 / 金融 ---------- */
+  :root { --up: #D9433F; --down: #12915F; }
+
+  @media (prefers-color-scheme: dark) {
+    :root { --up: #F2706B; --down: #37C08A; }
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .seg button {
+    border: 0;
+    background: transparent;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .seg button.on { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+
+  .proj {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    background: var(--card);
+  }
+
+  .proj:last-child { margin-bottom: 0; }
+  .proj:hover { border-color: var(--line-strong); }
+  .proj.is-done { opacity: 0.55; }
+  .proj-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+  .star {
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .star.on { color: #E8A317; }
+
+  .proj-title { flex: 1; font-size: 14px; font-weight: 600; min-width: 0; word-break: break-word; }
+  .proj-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .proj-foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  .tag-warn { border-color: rgba(217, 67, 63, 0.4); color: var(--up); }
+
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+
+  .cal-w { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+
+  .cal-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .cal-cell:hover { background: var(--bg); }
+  .cal-cell.sel { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+
+  .cdot {
+    position: absolute;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  .proj-name {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 4px 0;
+    outline: none;
+  }
+
+  .mini {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 9px;
+    background: var(--bg);
+    font-size: 12px;
+    width: 100px;
+    outline: none;
+  }
+
+  .mini-sel {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 6px;
+    background: var(--bg);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .back { margin-bottom: 10px; display: inline-block; }
+  .dotmark { color: var(--muted); }
+
+  .qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+
+  .q {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    background: var(--bg);
+  }
+
+  .qn {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .qp { font-size: 16px; font-weight: 600; }
+  .qc { font-size: 12px; margin-top: 2px; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--muted); }
+
+  .hist {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .hist:last-child { border-bottom: 0; }
+
+  .hist .m2 {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .cdwrap { display: flex; align-items: center; gap: 16px; }
+  .cdnum { font-size: 42px; font-weight: 700; line-height: 1; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+  .cdlabel { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+
+  .pushbox {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--card);
+  }
+
+  .pushbox summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  .pushbox summary::-webkit-details-marker { display: none; }
+  .pushbox[open] summary { margin-bottom: 8px; color: var(--text); font-weight: 600; }
+
+  .pushbody { font-size: 14px; line-height: 1.7; }
+  .pushbody h4 { font-size: 14px; margin: 12px 0 6px; }
+  .pushbody h4:first-child { margin-top: 0; }
+  .pushbody p { margin: 0 0 8px; word-break: break-word; }
+  .pushbody a { color: var(--brand-ink); }
+  .pushbody hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+
+  .mdul { margin: 0 0 8px; padding-left: 18px; }
+  .mdul li { margin-bottom: 6px; word-break: break-word; }
+
+  .tlmeta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+  .mini-date, .mini-days {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 6px;
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mini-days { width: 64px; }
+
+  .duerow {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .duerow:last-child { border-bottom: 0; }
+
+  /* ---------- 底部标签（手机） ---------- */
+  .tabbar { display: none; }
+
+  @media (max-width: 860px) {
+    .side { display: none; }
+    main { padding: 22px 16px 96px; }
+    .phead h1 { font-size: 20px; }
+    .tabbar {
+      display: flex;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .tabbar button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .tabbar button .ic { font-size: 16px; line-height: 1; }
+    .tabbar button.on { color: var(--brand-ink); font-weight: 600; }
+    .qa { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 380px) {
+    .chips { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">nancy 的工作台<small id="sideDate"></small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">数据存在本机浏览器<br>换设备用「设置 · 导出/导入」</div>
+  </aside>
+  <main id="main"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'nancy.workbench.v1';
+  var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  var STAGES = ['选题', '数据收集', '写作', '投稿', '返修', '录用'];
+  var DEFAULT_TERM = '(heart failure[Title/Abstract] OR cardiomyopathy[Title/Abstract] OR coronary artery disease[Title/Abstract] OR hyperlipidemia[Title/Abstract] OR dyslipidemia[Title/Abstract])';
+  var TABS = [
+    { id: 'home', name: '今天', ic: '◎' },
+    { id: 'work', name: '工作', ic: '◆' },
+    { id: 'life', name: '生活', ic: '☀' },
+    { id: 'family', name: '家庭', ic: '⌂' },
+    { id: 'review', name: '复盘', ic: '▦' }
+  ];
+  var REPEATS = [
+    { id: 'none', name: '不重复' },
+    { id: 'daily', name: '每天' },
+    { id: 'weekly', name: '每周' },
+    { id: 'monthly', name: '每月' }
+  ];
+  var INDEXES = [
+    { code: 'sh000001', label: '上证指数' },
+    { code: 'sz399001', label: '深证成指' },
+    { code: 'sz399006', label: '创业板指' },
+    { code: 'hkHSI', label: '恒生指数' },
+    { code: 'usNDX', label: '纳指100' }
+  ];
+  var CHECKINS = [
+    { id: 'english', name: '英语', sub: '生活 + 心内术语', cycle: 'daily' },
+    { id: 'sleep', name: '早睡', sub: '22:30 上床', cycle: 'daily' },
+    { id: 'diet', name: '健康饮食', sub: '三餐规律', cycle: 'daily' },
+    { id: 'exercise', name: '运动', sub: '每周一次以上', cycle: 'weekly' },
+    { id: 'beauty', name: '美容', sub: '每周一次', cycle: 'weekly' }
+  ];
+
+  /* ---------------- 工具 ---------------- */
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function keyOf(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function weekStart(d) {
+    var x = new Date(d || new Date());
+    x.setHours(0, 0, 0, 0);
+    var off = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - off);
+    return x;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function fmtDate(d) {
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()];
+  }
+
+  /* ---------------- 状态 ---------------- */
+
+  function mkProject(title, type) {
+    return {
+      id: uid(), title: title, type: type, version: 'v1', stage: '选题',
+      starred: false, done: false, refs: [], sections: [], notes: [], miles: [],
+      updated: keyOf(new Date())
+    };
+  }
+
+  function seedProjects() {
+    return [
+      mkProject('AI 教学综述论文', '综述'),
+      mkProject('AMI 合并 Bartter Syndrome case report', 'Case Report'),
+      mkProject('英国合作心衰快速滴定文章', '合作论文'),
+      mkProject('NHance 心内科机器学习项目', '科研项目')
+    ];
+  }
+
+  function seedTimeline() {
+    var nodes = [
+      ['2027-02-25', '关注浙江考试公告发布，准备报名材料', 14],
+      ['2027-04-28', '网上报名开启（参考往年 4/28–5/15）', 7],
+      ['2027-05-20', '现场确认截止', 7],
+      ['2027-06-25', '打印准考证', 7],
+      ['2027-07-04', '正式考试（预计 7 月初）', 30]
+    ];
+    return nodes.map(function (n) {
+      return { id: uid(), module: 'exam', title: n[1], date: n[0], remind: n[2], done: false };
+    });
+  }
+
+  function fixTimeline(s) {
+    var base = seedTimeline();
+    if (!Array.isArray(s.timeline) || !s.timeline.length) s.timeline = base;
+    s.timeline.forEach(function (t) {
+      t.id = t.id || uid();
+      t.module = t.module || 'exam';
+      t.title = t.title || '';
+      t.date = t.date || '';
+      t.remind = Number(t.remind) || 0;
+      t.done = !!t.done;
+    });
+    return s;
+  }
+
+  function blank() {
+    return {
+      version: 1,
+      days: {},
+      projects: seedProjects(),
+      examMiles: [],
+      teach: [],
+      intl: [],
+      report: {
+        term: DEFAULT_TERM,
+        papers: [],
+        news: [],
+        fetchedAt: ''
+      },
+      family: { jiajia: [], mama: [], weekly: {} },
+      timeline: seedTimeline(),
+      radar: {},
+      study: {},
+      patient: {},
+      radarAt: {},
+      live: {},
+      fetchLog: [],
+      meals: {},
+      costs: [],
+      sync: { url: '', token: '', at: '' },
+      cloud: { url: '', key: '', at: '' },
+      updatedAt: '',
+      weekly: {},
+      fin: {
+        watch: [],
+        quotes: [],
+        news: [],
+        entries: {},
+        fetchedAt: ''
+      },
+      settings: { examDate: '2027-07-01' }
+    };
+  }
+
+  function fixProject(p) {
+    p.id = p.id || uid();
+    p.title = p.title || '未命名项目';
+    p.titleEn = p.titleEn || '';
+    p.type = p.type || '论文';
+    p.version = p.version || 'v1';
+    p.stage = p.stage || '选题';
+    p.starred = !!p.starred;
+    p.done = !!p.done;
+    p.refs = Array.isArray(p.refs) ? p.refs : [];
+    p.sections = Array.isArray(p.sections) ? p.sections : [];
+    p.notes = Array.isArray(p.notes) ? p.notes : [];
+    p.miles = Array.isArray(p.miles) ? p.miles : [];
+    p.sections.forEach(function (t) {
+      t.repeat = t.repeat || 'none';
+      t.log = t.log && typeof t.log === 'object' ? t.log : {};
+      t.textEn = t.textEn || '';
+    });
+    p.refs.forEach(function (r) { r.textEn = r.textEn || ''; });
+    p.notes.forEach(function (n) { n.textEn = n.textEn || ''; });
+    p.miles.forEach(function (m) { m.titleEn = m.titleEn || ''; });
+    p.updated = p.updated || keyOf(new Date());
+    return p;
+  }
+
+  function normalize(s) {
+    var base = blank();
+    if (!s || typeof s !== 'object') return base;
+    s.days = s.days && typeof s.days === 'object' ? s.days : {};
+
+    if (Array.isArray(s.projects)) {
+      s.projects = s.projects.map(fixProject);
+    } else if (Array.isArray(s.papers) && s.papers.length) {
+      s.projects = s.papers.map(function (p) {
+        var np = mkProject(p.title || '未命名论文', '论文');
+        np.id = p.id || np.id;
+        np.stage = p.stage || '选题';
+        return np;
+      });
+    } else {
+      s.projects = seedProjects();
+    }
+    delete s.papers;
+
+    if (!s.migStage) {
+      s.projects.forEach(function (p) {
+        if (p.title && p.title.indexOf('Bartter') >= 0) p.stage = '写作';
+      });
+      s.migStage = 1;
+    }
+
+    s.examMiles = Array.isArray(s.examMiles) ? s.examMiles : [];
+    s.teach = Array.isArray(s.teach) ? s.teach : [];
+    s.intl = Array.isArray(s.intl) ? s.intl : [];
+    s = fixTimeline(s);
+    s.report = s.report && typeof s.report === 'object' ? s.report : base.report;
+    s.report.term = typeof s.report.term === 'string' ? s.report.term : base.report.term;
+    s.report.papers = Array.isArray(s.report.papers) ? s.report.papers : [];
+    s.report.news = Array.isArray(s.report.news) ? s.report.news : [];
+    s.report.fetchedAt = s.report.fetchedAt || '';
+    s.fin = s.fin && typeof s.fin === 'object' ? s.fin : base.fin;
+    s.fin.watch = Array.isArray(s.fin.watch) ? s.fin.watch : [];
+    s.radar = s.radar && typeof s.radar === 'object' ? s.radar : {};
+    s.study = s.study && typeof s.study === 'object' ? s.study : {};
+    s.patient = s.patient && typeof s.patient === 'object' ? s.patient : {};
+    s.live = s.live && typeof s.live === 'object' ? s.live : {};
+    s.fetchLog = Array.isArray(s.fetchLog) ? s.fetchLog : [];
+    s.meals = s.meals && typeof s.meals === 'object' ? s.meals : {};
+    s.costs = Array.isArray(s.costs) ? s.costs : [];
+    s.sync = s.sync && typeof s.sync === 'object' ? s.sync : { url: '', token: '', at: '' };
+    s.cloud = s.cloud && typeof s.cloud === 'object' ? s.cloud : { url: '', key: '', at: '' };
+    s.updatedAt = s.updatedAt || '';
+    s.radarAt = s.radarAt && typeof s.radarAt === 'object' ? s.radarAt : {};
+    s.weekly = s.weekly && typeof s.weekly === 'object' ? s.weekly : {};
+    s.fin.quotes = Array.isArray(s.fin.quotes) ? s.fin.quotes : [];
+    s.fin.news = Array.isArray(s.fin.news) ? s.fin.news : [];
+    s.fin.entries = s.fin.entries && typeof s.fin.entries === 'object' ? s.fin.entries : {};
+    s.fin.fetchedAt = s.fin.fetchedAt || '';
+    s.family = s.family && typeof s.family === 'object' ? s.family : base.family;
+    s.family.jiajia = Array.isArray(s.family.jiajia) ? s.family.jiajia : [];
+    s.family.mama = Array.isArray(s.family.mama) ? s.family.mama : [];
+    s.family.weekly = s.family.weekly && typeof s.family.weekly === 'object' ? s.family.weekly : {};
+    s.settings = Object.assign({}, base.settings, s.settings || {});
+    s.version = 1;
+    return s;
+  }
+
+  var S = load();
+  var view = 'home';
+  var rMode = 'list';
+  var calRef = new Date();
+  var selDate = keyOf(new Date());
+  var currentProject = null;
+  var finView = null;
+  var searchQ = '';
+  var langMode = 'both';
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) {
+      console.warn('读取本地数据失败', e);
+    }
+    return blank();
+  }
+
+  function save() {
+    try {
+      S.updatedAt = new Date().toISOString();
+      localStorage.setItem(KEY, JSON.stringify(S));
+      queueSync();
+      queueCloud();
+    } catch (e) {
+      alert('保存失败：浏览器存储空间不足或被禁用');
+    }
+  }
+
+  function ensureDay(k) {
+    if (!S.days[k]) S.days[k] = { todos: [], push: {}, checkins: {} };
+    var d = S.days[k];
+    d.todos = Array.isArray(d.todos) ? d.todos : [];
+    d.push = d.push && typeof d.push === 'object' ? d.push : {};
+    d.checkins = d.checkins && typeof d.checkins === 'object' ? d.checkins : {};
+    return d;
+  }
+
+  function countdown() {
+    var target = new Date(S.settings.examDate + 'T00:00:00');
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function isChecked(id, k) {
+    var d = S.days[k];
+    return !!(d && d.checkins && d.checkins[id]);
+  }
+
+  function weekDone(id) {
+    var start = weekStart();
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(start);
+      d.setDate(d.getDate() + i);
+      if (isChecked(id, keyOf(d))) return true;
+    }
+    return false;
+  }
+
+  function streak(id) {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    if (!isChecked(id, keyOf(d))) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (isChecked(id, keyOf(d)) && n < 3650) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+
+  /* ---------------- 渲染：公共片段 ---------------- */
+
+  function todoList(todos, showCat) {
+    if (!todos.length) return '<p class="empty">还没有内容</p>';
+    return '<ul class="todo">' + todos.map(function (t) {
+      return '<li class="' + (t.done ? 'done' : '') + '">' +
+        '<button class="ck" data-act="todo-toggle" data-id="' + t.id + '" aria-label="完成">' + (t.done ? '✓' : '') + '</button>' +
+        '<span class="txt" contenteditable="true" data-edit="todo" data-id="' + t.id + '">' + esc(t.text) + '</span>' +
+        (showCat ? '<span class="cat">' + esc(t.cat) + '</span>' : '') +
+        '<button class="del" data-act="todo-del" data-id="' + t.id + '" aria-label="删除">×</button>' +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function addForm(cat, ph) {
+    return '<form class="addrow" data-act="todo-add" data-cat="' + cat + '">' +
+      '<input type="text" name="text" placeholder="' + ph + '" autocomplete="off">' +
+      '<button class="btn-primary" type="submit">添加</button></form>';
+  }
+
+  function phead(title, sub) {
+    return '<div class="phead"><h1>' + title + '</h1><p>' + sub + '</p></div>';
+  }
+
+  function checkinChips(k) {
+    var dv = ensureDay(k);
+    return '<div class="chips">' + CHECKINS.map(function (c) {
+      return checkChip(c.id);
+    }).join('') + '</div>';
+  }
+
+  function checkChip(id) {
+    var k = todayKey();
+    var dv = ensureDay(k);
+    var c = null;
+    for (var i = 0; i < CHECKINS.length; i++) {
+      if (CHECKINS[i].id === id) c = CHECKINS[i];
+    }
+    if (!c) return '';
+    var done = !!dv.checkins[c.id];
+    var sub = c.cycle === 'weekly'
+      ? (weekDone(c.id) ? '本周已打卡' : '本周未打卡')
+      : '连续 ' + streak(c.id) + ' 天';
+    return '<div class="chips"><button class="chip ' + (done ? 'on' : '') + '" data-act="check" data-id="' + c.id + '">' +
+      '<span class="cname">' + (done ? '✓ ' : '') + c.name + '</span>' +
+      '<span class="sub">' + sub + '</span></button></div>';
+  }
+
+  function pushRows() {
+    var p = ensureDay(todayKey()).push;
+    var items = [
+      { key: 'clinical', label: '心内科进展' },
+      { key: 'finance', label: '金融博主' },
+      { key: 'news', label: '新闻时事' }
+    ];
+    return items.map(function (it) {
+      return '<div class="pushrow"><label><b>' + it.label + '</b></label>' +
+        '<textarea rows="2" data-field="push" data-key="' + it.key + '" placeholder="粘贴链接或写一句要点…">' +
+        esc(p[it.key] || '') + '</textarea></div>';
+    }).join('');
+  }
+
+  function todayKey() { return keyOf(new Date()); }
+
+  /* ---------------- 搜索 ---------------- */
+
+  function searchAll(q) {
+    var ql = q.toLowerCase();
+    var out = [];
+
+    function hit(s) { return s && String(s).toLowerCase().indexOf(ql) >= 0; }
+
+    S.projects.forEach(function (p) {
+      if (hit(p.title)) out.push({ m: '项目', t: p.title, pid: p.id });
+      p.sections.forEach(function (s) { if (hit(s.text)) out.push({ m: p.title, t: s.text, pid: p.id }); });
+      p.refs.forEach(function (r) { if (hit(r.text)) out.push({ m: p.title + ' · 文献', t: r.text, pid: p.id }); });
+      p.notes.forEach(function (n) { if (hit(n.text)) out.push({ m: p.title + ' · 意见', t: n.text, pid: p.id }); });
+      p.miles.forEach(function (m) { if (hit(m.title)) out.push({ m: p.title + ' · 节点', t: (m.date || '') + ' ' + m.title, pid: p.id }); });
+    });
+
+    Object.keys(S.days).forEach(function (dk) {
+      var d = S.days[dk];
+      (d.todos || []).forEach(function (t) { if (hit(t.text)) out.push({ m: '待办 ' + dk, t: t.text }); });
+      var pv = d.push || {};
+      ['clinical', 'finance', 'news'].forEach(function (key) {
+        if (hit(pv[key])) out.push({ m: '推送 ' + dk, t: pv[key] });
+      });
+    });
+
+    S.teach.forEach(function (t) { if (hit(t.text)) out.push({ m: '教学', t: t.text }); });
+    S.intl.forEach(function (t) { if (hit(t.text)) out.push({ m: '国际医疗', t: t.text }); });
+    ['jiajia', 'mama'].forEach(function (w) {
+      S.family[w].forEach(function (t) { if (hit(t.text)) out.push({ m: w === 'jiajia' ? '甲甲' : '妈妈', t: t.text }); });
+    });
+    S.report.papers.forEach(function (p) { if (hit(p.title)) out.push({ m: '文献雷达', t: p.title }); });
+    Object.keys(S.fin.entries).forEach(function (d) {
+      var e = S.fin.entries[d];
+      if (hit(e.points)) out.push({ m: '金融 ' + d, t: e.points });
+      if (hit(e.view)) out.push({ m: '金融 ' + d, t: e.view });
+    });
+
+    return out.slice(0, 30);
+  }
+
+  function searchResultsHtml(q) {
+    if (!q) return '';
+    var rs = searchAll(q);
+    if (!rs.length) return '<p class="empty">没有匹配的内容</p>';
+    return '<div class="sres">' + rs.map(function (r) {
+      return '<div class="sres-item"' + (r.pid ? ' data-act="open-project" data-id="' + r.pid + '"' : '') + '>' +
+        '<span class="sres-m">' + esc(r.m) + '</span>' +
+        '<span class="sres-t">' + esc(r.t) + '</span></div>';
+    }).join('') + '<p class="hint">共 ' + rs.length + ' 条结果</p></div>';
+  }
+
+  /* ---------------- 推送：md 文件读取与渲染 ---------------- */
+
+  var PUSH_INDEX = null;
+  var PUSH_CACHE = {};
+  var PUSH_ERR = '';
+
+  function loadPushIndex() {
+    if (PUSH_INDEX) return;
+    PUSH_INDEX = [];
+    fetch('pushes/index.json?t=' + Date.now())
+      .then(function (r) {
+        if (!r.ok) throw new Error('404');
+        return r.json();
+      })
+      .then(function (j) {
+        PUSH_INDEX = (Array.isArray(j) ? j : j.files || []).slice();
+        PUSH_INDEX.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        autoWeekly();
+        render();
+      })
+      .catch(function () {
+        PUSH_ERR = '未读到 pushes/index.json。本地双击打开时浏览器禁止读取文件，请通过网站地址访问。';
+        render();
+      });
+  }
+
+  function mdInline(s) {
+    s = esc(s);
+    s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return s;
+  }
+
+  var RADAR_META = {};
+
+  function openBindPicker(pmid) {
+    var meta = RADAR_META[pmid] || { title: '该文献', url: '' };
+    var old = document.querySelector('.modal');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = document.createElement('div');
+    wrap.className = 'modal';
+    wrap.innerHTML = '<div class="modalbox">' +
+      '<h3>加入哪个论文项目？</h3>' +
+      '<p class="m2">' + esc(meta.title) + '</p>' +
+      '<div class="modalopts">' +
+        S.projects.map(function (p) {
+          return '<button class="modalopt" data-act="bind-pick" data-pid="' + p.id + '" data-pmid="' + esc(pmid) + '">' + esc(p.title) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<button class="btn-ghost" data-act="bind-cancel">取消</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap || e.target.dataset.act === 'bind-cancel') {
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      }
+    });
+  }
+
+  function radarTags(pmid) {
+    var st = (S.radar && S.radar[pmid]) || '';
+    var defs = [['read', '已读'], ['later', '稍后读'], ['bind', '加入项目'], ['skip', '不感兴趣']];
+    return '<div class="rtags" data-pmid="' + esc(pmid) + '">' + defs.map(function (d) {
+      return '<button class="rtag' + (st === d[0] ? ' on' : '') + '" data-act="radar-tag" data-pmid="' +
+        esc(pmid) + '" data-tag="' + d[0] + '">' + d[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function studyTags(key, title) {
+    var rec = (S.study && S.study[key]) || {};
+    var st = rec.tag || '';
+    var defs = [['learned', '已学习'], ['review', '稍后复习'], ['fav', '加入收藏']];
+    return '<div class="rtags" data-sk="' + esc(key) + '">' + defs.map(function (d) {
+      return '<button class="rtag' + (st === d[0] ? ' on' : '') + '" data-act="study-tag" data-sk="' +
+        esc(key) + '" data-tag="' + d[0] + '" data-stitle="' + esc(title || '') + '">' + d[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function studyFavsHtml() {
+    var keys = Object.keys(S.study || {}).filter(function (k) {
+      return S.study[k] && S.study[k].tag === 'fav';
+    }).sort().reverse();
+    if (!keys.length) return '';
+    return '<div class="chead" style="margin-top:16px"><h2>⭐ 我的收藏</h2><span class="aside">' + keys.length + ' 条</span></div>' +
+      keys.map(function (k) {
+        var r = S.study[k] || {};
+        return '<div class="duerow"><span class="cat">' + esc(k) + '</span>' +
+          '<span>' + esc(r.title || '') + '</span>' +
+          '<button class="del" data-act="study-unfav" data-sk="' + esc(k) + '">×</button></div>';
+      }).join('');
+  }
+
+  function refreshStudyFavs() {
+    var box = document.getElementById('studyFavs');
+    if (box) box.innerHTML = studyFavsHtml();
+  }
+
+  function patientTags(key, title) {
+    var rec = (S.patient && S.patient[key]) || {};
+    var st = rec.tag || '';
+    var defs = [['used', '已用'], ['backup', '备选'], ['fav', '加入收藏']];
+    return '<div class="rtags" data-pk="' + esc(key) + '">' + defs.map(function (d) {
+      return '<button class="rtag' + (st === d[0] ? ' on' : '') + '" data-act="patient-tag" data-pk="' +
+        esc(key) + '" data-tag="' + d[0] + '" data-ptitle="' + esc(title || '') + '">' + d[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function patientSummaryHtml() {
+    var used = 0, backup = 0, favs = [];
+    Object.keys(S.patient || {}).forEach(function (k) {
+      var r = S.patient[k] || {};
+      if (r.tag === 'used') used++;
+      else if (r.tag === 'backup') backup++;
+      else if (r.tag === 'fav') favs.push(k);
+    });
+    favs.sort().reverse();
+    return '<div class="chead" style="margin-top:16px"><h2>宣教记录</h2><span class="aside">已用 ' +
+        used + ' · 备选 ' + backup + ' · 收藏 ' + favs.length + '</span></div>' +
+      (favs.length ? favs.map(function (k) {
+        var r = S.patient[k] || {};
+        return '<div class="duerow"><span class="cat">' + esc(String(k).slice(0, 10)) + '</span>' +
+          '<span>' + esc(r.title || '') + '</span>' +
+          '<button class="del" data-act="patient-unfav" data-pk="' + esc(k) + '">×</button></div>';
+      }).join('') : '<p class="empty">点「加入收藏」把常讲的选题存下来</p>');
+  }
+
+  function refreshPatientSummary() {
+    var box = document.getElementById('patientSummary');
+    if (box) box.innerHTML = patientSummaryHtml();
+  }
+
+  function mdToHtml(md) {
+    var out = [], list = false, curPmid = '', curTitle = '', curUrl = '', curStudy = '', curStudyTitle = '';
+    var curPatient = '', curPatientTitle = '';
+
+    md.split(/\r?\n/).forEach(function (line) {
+      var t = line.trim();
+      if (!t) return;
+      var pm = t.match(/PubMed：\[(\d+)\]/);
+      if (pm) curPmid = pm[1];
+      if (/^-\s*英文标题[：:]/.test(t)) curTitle = t.replace(/^-\s*英文标题[：:]\s*/, '');
+      var sm = t.match(/^-\s*条目ID[：:]\s*(\S+)/);
+      if (sm) curStudy = sm[1];
+      if (/^-\s*主题名称[：:]/.test(t)) curStudyTitle = t.replace(/^-\s*主题名称[：:]\s*/, '');
+      var ptm = t.match(/^-\s*科普ID[：:]\s*(\S+)/);
+      if (ptm) curPatient = ptm[1];
+      if (/^-\s*选题标题[：:]/.test(t)) curPatientTitle = t.replace(/^-\s*选题标题[：:]\s*/, '');
+      var dl = t.match(/DOI：\[([^\]]+)\]/);
+      if (dl) curUrl = 'https://doi.org/' + dl[1];
+      var isTags = /^-\s*状态[：:]/.test(t);
+      if (list && (!/^-\s/.test(t) || isTags)) { out.push('</ul>'); list = false; }
+      if (/^#{1,3}\s/.test(t)) out.push('<h4>' + mdInline(t.replace(/^#{1,3}\s+/, '')) + '</h4>');
+      else if (isTags) {
+        if (curPmid) {
+          RADAR_META[curPmid] = { title: curTitle, url: curUrl };
+          out.push(radarTags(curPmid));
+        } else if (curStudy) {
+          out.push(studyTags(curStudy, curStudyTitle));
+        } else if (curPatient) {
+          out.push(patientTags(curPatient, curPatientTitle));
+        }
+      }
+      else if (/^-\s/.test(t)) {
+        if (!list) { out.push('<ul class="mdul">'); list = true; }
+        out.push('<li>' + mdInline(t.replace(/^-\s+/, '')) + '</li>');
+      } else if (/^---+$/.test(t)) out.push('<hr>');
+      else if (/^\*\*摘要\*\*[：:]/.test(t)) {
+        out.push('<details class="abs"><summary>查看英文摘要</summary><div class="absbody">' +
+          mdInline(t.replace(/^\*\*摘要\*\*[：:]\s*/, '')) + '</div></details>');
+      } else out.push('<p>' + mdInline(t) + '</p>');
+    });
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+
+  function loadPushFile(file) {
+    if (PUSH_CACHE[file]) return;
+    fetch('pushes/' + file + '?t=' + Date.now())
+      .then(function (r) {
+        if (!r.ok) throw new Error('md');
+        return r.text();
+      })
+      .then(function (txt) { PUSH_CACHE[file] = mdToHtml(txt); fillPush(file); })
+      .catch(function () { PUSH_CACHE[file] = '<p class="empty">今日获取失败</p>'; fillPush(file); });
+  }
+
+  function fillPush(file) {
+    var box = document.querySelector('.pushbody[data-file="' + file + '"]');
+    if (box) box.innerHTML = PUSH_CACHE[file];
+  }
+
+  function pushSection(module, title, hint, extra, pre) {
+    var items = (PUSH_INDEX || []).filter(function (f) { return f.module === module; });
+    var body;
+
+    if (PUSH_ERR) body = '<p class="empty">' + esc(PUSH_ERR) + '</p>';
+    else if (!items.length) body = '<p class="empty">今日暂无匹配</p>';
+    else {
+      body = items.slice(0, 7).map(function (f, i) {
+        return '<details class="pushbox"' + (i === 0 ? ' open' : '') + '>' +
+          '<summary>' + esc(f.date) + ' · ' + esc(f.title || module) + '</summary>' +
+          '<div class="pushbody" data-file="' + esc(f.file) + '">' + (PUSH_CACHE[f.file] || '<p class="empty">加载中…</p>') + '</div>' +
+        '</details>';
+      }).join('');
+      items.slice(0, 3).forEach(function (f) { loadPushFile(f.file); });
+    }
+
+    return '<section class="card">' +
+      '<div class="chead"><h2>' + title + '</h2><span class="aside">' + esc(hint || '每日 07:30 自动生成') + '</span></div>' +
+      (pre || '') +
+      body +
+      (extra || '') +
+      '</section>';
+  }
+
+  /* ---------------- 文献实时拉取（浏览器直连 PubMed，不依赖电脑） ---------------- */
+
+  var LIVE_BUSY = {};
+  var LIVE_AUTO = {};
+  var LIVE = {};
+
+  var LIVE_DIRS = {
+    radar: [
+      ['AI 医学教学',
+       '(artificial intelligence[Title] OR large language model*[Title] OR ChatGPT[Title]) AND ' +
+       '(medical education[Title] OR teaching[Title] OR curriculum[Title] OR residency[Title] OR student*[Title])'],
+      ['心血管 · 病例/心衰临床',
+       '(heart failure[Title] OR myocardial infarction[Title] OR cardiomyopathy[Title] OR cardiogenic[Title] OR cardiac[Title]) AND ' +
+       '(management[Title] OR outcomes[Title] OR titration[Title] OR case[Title] OR therapy[Title] OR report[Title])'],
+      ['心血管 · 机器学习预测',
+       '(machine learning[Title] OR deep learning[Title] OR prediction[Title]) AND ' +
+       '(cardiovascular[Title] OR heart failure[Title] OR cardiac[Title])']
+    ],
+    clinical: [
+      ['心衰', '(heart failure[Title] OR HFrEF[Title] OR HFpEF[Title] OR "ejection fraction"[Title])'],
+      ['冠心病', '(coronary[Title] OR "acute coronary syndrome"[Title] OR myocardial infarction[Title] OR PCI[Title])'],
+      ['高脂血症', '(lipid*[Title] OR cholesterol[Title] OR LDL[Title] OR PCSK9[Title] OR statin*[Title])'],
+      ['心律失常 · 电生理与起搏',
+       '(atrial fibrillation[Title] OR arrhythmia*[Title] OR ablation[Title] OR pacemaker[Title] OR ' +
+       'pacing[Title] OR electrophysiology[Title])'],
+      ['高血压', '(hypertension[Title] OR "blood pressure"[Title] OR antihypertensive*[Title] OR "renal denervation"[Title])']
+    ]
+  };
+
+  var LIVE_IF = {
+    "nejm": [96.2, "Q1"], "newenglandjournalofmedicine": [96.2, "Q1"], "lancet": [98.4, "Q1"],
+    "jama": [63.1, "Q1"], "bmj": [93.6, "Q1"], "naturemedicine": [58.7, "Q1"],
+    "circulation": [35.5, "Q1"], "europeanheartjournal": [37.6, "Q1"],
+    "journaloftheamericancollegeofcardiology": [21.7, "Q1"], "jamacardiology": [14.8, "Q1"],
+    "nature reviews cardiology": [41.7, "Q1"], "circulationheartfailure": [7.8, "Q1"],
+    "europeanjournalofheartfailure": [16.9, "Q1"], "jaccheartfailure": [10.4, "Q1"],
+    "journalofcardiacfailure": [3.9, "Q2"], "heart": [5.7, "Q1"], "americancardiology": [2.3, "Q2"],
+    "internationaljournalofcardiology": [3.5, "Q2"], "europace": [7.9, "Q1"], "heartrhythm": [5.7, "Q1"],
+    "jaccclinicalelectrophysiology": [4.0, "Q1"],
+    "circulationarrhythmiaandelectrophysiology": [6.7, "Q1"],
+    "journalofcardiovascularelectrophysiology": [2.3, "Q2"],
+    "hypertension": [7.5, "Q1"], "journalofhypertension": [3.3, "Q2"],
+    "americanjournalofhypertension": [2.5, "Q2"], "hypertensionresearch": [4.3, "Q1"],
+    "jacccardiovascularinterventions": [10.4, "Q1"], "eurointervention": [7.6, "Q1"],
+    "circulationcardiovascularinterventions": [6.6, "Q1"], "americanheartjournal": [4.7, "Q1"],
+    "clinicalresearchincardiology": [5.0, "Q1"], "jamainternalmedicine": [10.5, "Q1"],
+    "jamacardiology": [14.8, "Q1"], "europeanheartjournalopen": [3.4, "Q2"],
+    "journaloftheamericanheartassociation": [5.0, "Q1"], "atherosclerosis": [4.9, "Q1"],
+    "journalofclinicallipidology": [3.2, "Q2"], "europeanjournalofpreventivecardiology": [8.6, "Q1"],
+    "lancetdigitalhealth": [23.8, "Q1"], "npjdigitalmedicine": [12.4, "Q1"],
+    "journalofmedicalinternetresearch": [5.8, "Q1"], "academicmedicine": [4.4, "Q1"],
+    "medicalteacher": [3.6, "Q1"], "bmcmedicaleducation": [2.7, "Q2"],
+    "journalofcardiovascularmagneticresonance": [5.4, "Q1"],
+    "chinesemedicaljournal": [7.5, "Q1"]
+  };
+
+  function liveKey(s) {
+    return (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function liveIF(name) {
+    var raw = (name || "").split(":")[0].split("(")[0];
+    return LIVE_IF[liveKey(raw)] || null;
+  }
+
+  function stamp() {
+    var d = new Date();
+    return keyOf(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function logFetch(kind, ok, msg) {
+    S.fetchLog = S.fetchLog || [];
+    S.fetchLog.unshift({ at: stamp(), kind: kind, ok: ok, msg: msg });
+    S.fetchLog = S.fetchLog.slice(0, 20);
+    save();
+  }
+
+  function liveLastLog(kind) {
+    var logs = (S.fetchLog || []).filter(function (l) { return l.kind === kind; });
+    return logs[0] || null;
+  }
+
+  function liveStatusText(kind) {
+    var d = LIVE[kind] || (S.live && S.live[kind]);
+    var lg = liveLastLog(kind);
+    if (LIVE_BUSY[kind]) return '正在从 PubMed 拉取最新文献…';
+    var n = 0;
+    if (d && d.groups) d.groups.forEach(function (g) { n += (g.items || []).length; });
+    var parts = ['数据源：PubMed 实时接口'];
+    parts.push(d ? '上次刷新 ' + d.at : '尚未拉取');
+    if (d) parts.push('共 ' + n + ' 篇');
+    if (lg && !lg.ok) parts.push('上次失败：' + lg.msg + '（' + lg.at + '）');
+    return esc(parts.join(' ｜ '));
+  }
+
+  function liveBody(kind) {
+    var d = LIVE[kind] || (S.live && S.live[kind]);
+    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」从 PubMed 拉取；手机联网即可，不依赖电脑。</p>';
+    return d.groups.map(function (g) {
+      var head = '<div class="livelbl">' + esc(g.label) + '</div>';
+      if (!g.items || !g.items.length) return '<div class="livegrp">' + head + '<p class="empty">近 14 天无匹配</p></div>';
+      return '<div class="livegrp">' + head + g.items.map(function (it) {
+        var ifs = it.ifv ? ('IF ' + it.ifv[0] + '（' + it.ifv[1] + '）') : 'IF —';
+        return '<div class="liveitem">' +
+          '<div class="livetitle">' + esc(it.title) + '</div>' +
+          '<div class="livemeta">' + esc(it.journal) + ' ｜ ' + ifs + ' ｜ ' + esc(it.date) + '</div>' +
+          '<div class="livemeta"><a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(it.pmid) + '/" target="_blank" rel="noopener">PubMed ' + esc(it.pmid) + '</a>' +
+          (it.doi ? ' ｜ <a href="https://doi.org/' + esc(it.doi) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</div>' +
+          (it.abs ? '<details class="abs"><summary>查看英文摘要</summary><div class="absbody">' + esc(it.abs) + '</div></details>' : '') +
+          '</div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function livePaint(kind) {
+    var body = document.getElementById('live-' + kind);
+    if (body) body.innerHTML = liveBody(kind);
+    var bar = document.getElementById('livebar-' + kind);
+    if (bar) bar.innerHTML = liveStatusText(kind);
+  }
+
+  function pmSearch(term) {
+    var u = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&sort=date' +
+      '&reldate=14&datetype=pdat&retmax=6&term=' + encodeURIComponent(term);
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error('检索失败 HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      return (j.esearchresult && j.esearchresult.idlist) || [];
+    });
+  }
+
+  function pmSummary(ids) {
+    var u = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=' + ids.join(',');
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error('条目失败 HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) { return j.result || {}; });
+  }
+
+  function pmAbstract(ids) {
+    var u = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=' + ids.join(',');
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error('摘要失败 HTTP ' + r.status);
+      return r.text();
+    }).then(function (xml) {
+      var doc = new DOMParser().parseFromString(xml, 'text/xml');
+      var map = {};
+      Array.prototype.forEach.call(doc.querySelectorAll('PubmedArticle'), function (art) {
+        var p = art.querySelector('PMID');
+        if (!p) return;
+        var chunks = [];
+        Array.prototype.forEach.call(art.querySelectorAll('AbstractText'), function (ab) {
+          var lb = ab.getAttribute('Label') || '';
+          var tx = (ab.textContent || '').trim();
+          if (tx) chunks.push(lb ? lb + '：' + tx : tx);
+        });
+        map[p.textContent.trim()] = chunks.join(' ');
+      });
+      return map;
+    });
+  }
+
+  function liveLoad(kind) {
+    if (LIVE_BUSY[kind]) return;
+    LIVE_BUSY[kind] = true;
+    livePaint(kind);
+    var dirs = LIVE_DIRS[kind] || [];
+    var jobs = dirs.map(function (d) {
+      return pmSearch(d[1]).then(function (ids) {
+        ids = ids.slice(0, 4);
+        if (!ids.length) return { label: d[0], items: [] };
+        return Promise.all([pmSummary(ids), pmAbstract(ids)]).then(function (res) {
+          var sum = res[0] || {}, abs = res[1] || {};
+          var items = [];
+          ids.forEach(function (pm) {
+            var rec = sum[pm];
+            if (!rec) return;
+            var jn = rec.fulljournalname || rec.source || '';
+            var doi = '';
+            (rec.articleids || []).forEach(function (a) { if (a.idtype === 'doi') doi = a.value; });
+            var tx = (abs[pm] || '').slice(0, 900);
+            if (tx.length < 200) return;
+            items.push({
+              pmid: pm, title: (rec.title || '').replace(/\.$/, ''), journal: jn,
+              ifv: liveIF(jn), date: rec.pubdate || '', doi: doi, abs: tx
+            });
+          });
+          return { label: d[0], items: items.slice(0, kind === 'radar' ? 1 : 2) };
+        });
+      });
+    });
+
+    Promise.all(jobs).then(function (groups) {
+      var n = 0;
+      groups.forEach(function (g) { n += g.items.length; });
+      LIVE[kind] = { at: stamp(), groups: groups };
+      S.live = S.live || {};
+      S.live[kind] = LIVE[kind];
+      logFetch(kind, true, '拉取成功 ' + n + ' 篇');
+      livePaint(kind);
+    }).catch(function (e) {
+      var msg = (e && e.message) || '网络异常';
+      logFetch(kind, false, msg);
+      livePaint(kind);
+    }).then(function () {
+      LIVE_BUSY[kind] = false;
+      livePaint(kind);
+    });
+  }
+
+  function liveSection(kind) {
+    return '<div class="livebar" id="livebar-' + kind + '">' + liveStatusText(kind) + '</div>' +
+      '<div style="margin:0 0 10px"><button class="btn-ghost" data-act="live-fetch" data-kind="' + kind +
+        '">🔄 刷新最新文献</button></div>' +
+      '<div id="live-' + kind + '">' + liveBody(kind) + '</div>';
+  }
+
+  function autoLive() {
+    if (view !== 'work') return;
+    ['radar', 'clinical'].forEach(function (kind) {
+      var d = LIVE[kind] || (S.live && S.live[kind]);
+      if (LIVE_AUTO[kind]) return;
+      if (d && d.at && d.at.slice(0, 10) === todayKey()) return;
+      LIVE_AUTO[kind] = todayKey();
+      liveLoad(kind);
+    });
+  }
+
+  /* ---------------- 时间线 ---------------- */
+
+  var TL_MODULES = [
+    { id: 'exam', name: '副高备考' },
+    { id: 'teach', name: '教学秘书' },
+    { id: 'intl', name: '国际医疗' },
+    { id: 'qa', name: '质管台账' },
+    { id: 'jiajia', name: '甲甲学习' },
+    { id: 'mama', name: '妈妈健康' }
+  ];
+
+  function tlDays(t) {
+    var a = new Date(todayKey() + 'T00:00:00');
+    var b = new Date(t.date + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function timelineCard(module, title, hint) {
+    var list = S.timeline.filter(function (t) { return t.module === module; })
+      .sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; });
+
+    var rows = list.length ? '<ul class="todo">' + list.map(function (t) {
+      var d = t.date ? tlDays(t) : null;
+      var cls = '', tag = '';
+      if (d !== null) {
+        if (d < 0 && !t.done) { cls = 'tag-warn'; tag = '逾期 ' + (-d) + ' 天'; }
+        else if (d === 0) { cls = 'tag-warn'; tag = '今天'; }
+        else if (d <= (Number(t.remind) || 0)) { cls = 'tag-warn'; tag = d + ' 天后 · 提醒中'; }
+        else tag = d + ' 天后';
+      }
+      return '<li class="' + (t.done ? 'done' : '') + '">' +
+        '<button class="ck" data-act="tl-toggle" data-id="' + t.id + '">' + (t.done ? '✓' : '') + '</button>' +
+        '<div class="bbody">' +
+          '<input class="rt" data-field="tl-title" data-id="' + t.id + '" value="' + esc(t.title) + '">' +
+          '<div class="tlmeta">' +
+            '<input class="mini-date" type="date" data-field="tl-date" data-id="' + t.id + '" value="' + esc(t.date || '') + '">' +
+            '<span class="m2">提前</span>' +
+            '<input class="mini-days" type="number" min="0" max="90" data-field="tl-remind" data-id="' + t.id + '" value="' + (t.remind || 0) + '">' +
+            '<span class="m2">天</span>' +
+            (tag ? '<span class="tag ' + cls + '">' + tag + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<button class="del" data-act="tl-del" data-id="' + t.id + '">×</button></li>';
+    }).join('') + '</ul>' : '<p class="empty">暂无事件</p>';
+
+    return '<section class="card" id="tl-' + module + '">' +
+      '<div class="chead"><h2>' + title + '</h2><span class="aside">' + esc(hint || '') + '</span></div>' +
+      rows +
+      '<form class="addrow" data-act="tl-add" data-module="' + module + '">' +
+        '<input type="text" name="title" placeholder="事件名称…" autocomplete="off">' +
+        '<input class="mini-date" type="date" name="date">' +
+        '<input class="mini-days" type="number" name="remind" min="0" max="90" placeholder="提前天数" value="7">' +
+        '<button class="btn-primary" type="submit">添加</button>' +
+      '</form>' +
+    '</section>';
+  }
+
+  /* ---------------- 工作中枢首页 ---------------- */
+
+  function countdownCard() {
+    return '<section class="card">' +
+      '<div class="cdwrap">' +
+        '<div class="cdnum">' + countdown() + '</div>' +
+        '<div><div class="cdlabel">天后 · 2027 浙江卫生高级专业实践能力考试</div>' +
+        '<div class="m2">预计 2027 年 7 月初 · 关键节点见「副高备考」</div></div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function renderPlans() {
+    return '<div class="page">' +
+      '<button class="linkbtn back" data-act="go-work">← 返回工作中枢</button>' +
+      phead('计划与时间线', '副高 · 教学 · 国际医疗 · 质管') +
+      timelineCard('exam', '副高备考节点', '已预填 5 个关键节点') +
+      timelineCard('teach', '教学秘书', '仅时间线，无每日推送') +
+      timelineCard('intl', '国际医疗 · 兼职', '每周一 07:30 提醒') +
+      timelineCard('qa', '质管 · 台账', '每月 7 号 / 15 号提醒') +
+      '</div>';
+  }
+
+  var PAPER_PLAN = [
+    { name: 'AMI合并Bartter Syndrome case report', target: '2026-12-28',
+      status: '已有初稿', todo: '对照目标期刊修改、规范图表、参考文献排版、润色定稿' },
+    { name: 'AI教学综述论文', target: '2027-01-13',
+      status: '旧初稿不可用，需重新搭建框架、筛选最新文献、全文重写', todo: '梳理新版大纲、归集最新相关文献' },
+    { name: '英国合作心衰快速滴定方案文章', target: '2027-01-18',
+      status: '素材储备中', todo: '整理对比表格、梳理论证逻辑' },
+    { name: 'NHance心内科机器学习项目', target: '2027-01-28',
+      status: '待推进', todo: '确认分析框架、梳理结果素材' }
+  ];
+
+  function daysTo(dateStr) {
+    var parts = dateStr.split('-');
+    var target = new Date(+parts[0], +parts[1] - 1, +parts[2]).getTime();
+    var n = new Date();
+    var base = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    return Math.round((target - base) / 86400000);
+  }
+
+  function paperCountdownCard() {
+    var rows = PAPER_PLAN.map(function (p) {
+      var d = daysTo(p.target);
+      return '<li>' + esc(p.name) + '｜参考投稿倒计时：<b>' + (d > 0 ? d : 0) + ' 天</b></li>';
+    }).join('');
+    var det = PAPER_PLAN.map(function (p, i) {
+      return '<div class="pnext" style="margin-top:10px">' +
+        '<b>' + (i + 1) + '. ' + esc(p.name) + '</b><br>' +
+        '当前状态：' + esc(p.status) + '<br>' +
+        '建议本周：' + esc(p.todo) + '</div>';
+    }).join('');
+    return '<section class="card">' +
+      '<div class="chead"><h2>📄 论文投稿参考倒计时</h2><span class="aside">仅参考，可顺延</span></div>' +
+      '<ol class="selflist">' + rows + '</ol>' +
+      '<details class="abs"><summary>查看进度详情</summary><div class="absbody">' + det + '</div></details>' +
+      '<p class="m2" style="margin-top:8px">倒计时仅为参考计划，遇到值班、门诊、临时工作可以延后，不强制。</p>' +
+      '</section>';
+  }
+
+  function renderHomeBoard() {
+    var k = todayKey();
+    var dv = ensureDay(k);
+    var done = dv.todos.filter(function (t) { return t.done; }).length;
+    var projs = S.projects.filter(function (p) { return !p.done; });
+
+    var due = S.timeline.filter(function (t) {
+      if (t.done || !t.date) return false;
+      var d = tlDays(t);
+      return d >= 0 && d <= (Number(t.remind) || 0);
+    }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+
+    var dueRows = due.length ? due.map(function (t) {
+      return '<div class="duerow"><span class="tag tag-warn">' + tlDays(t) + ' 天后</span><span>' + esc(t.title) + '</span></div>';
+    }).join('') : '<p class="empty">近期没有到期的提醒</p>';
+
+    return '<div class="page">' +
+      phead('工作中枢', fmtDate(new Date())) +
+      paperCountdownCard() +
+      countdownCard() +
+      '<section class="card">' +
+        '<input type="search" class="searchbox" id="qbox" placeholder="搜索待办、论文、文献、家庭记录…" value="' + esc(searchQ) + '">' +
+        '<div id="qres">' + searchResultsHtml(searchQ) + '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>今日待办</h2><span class="badge">' + done + '/' + dv.todos.length + '</span></div>' +
+        todoList(dv.todos, true) +
+        addForm('工作', '加一件今天要做的事…') +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>论文关键节点</h2><span class="aside">4 篇同期推进</span></div>' +
+        '<div class="duerow"><span class="tag">2027.01–02</span><span>4 篇论文全部完成并投出</span></div>' +
+        '<div class="duerow"><span class="tag">2027.08–09</span><span>期待陆续收到接收通知</span></div>' +
+        '<p class="m2" style="margin-top:8px">投出前确认：目标期刊、作者顺序、伦理与数据可用性声明。</p>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>自我提醒</h2><span class="aside">每天都看一眼</span></div>' +
+        '<ol class="selflist">' +
+          '<li>运动及美容</li>' +
+          '<li>早睡 22:30 放下手机上床，三餐规律，少盐少油少甜</li>' +
+        '</ol>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>科研 · 四篇文章</h2><span class="aside">' + projs.length + ' 个在写</span></div>' +
+        (projs.length ? projs.map(projectCard).join('') : '<p class="empty">暂无项目</p>') +
+        '<div class="pacts" style="margin-top:10px">' +
+          '<button class="btn-ghost" data-act="go-research">进入科研</button>' +
+          '<button class="btn-ghost" data-act="go-plans">计划与时间线</button>' +
+          '<button class="btn-ghost" data-act="go-settings">⚙ 设置</button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>到期提醒</h2><span class="aside">来自时间线</span></div>' + dueRows +
+      '</section>' +
+      '</div>';
+  }
+
+  /* ---------------- 文献雷达组件 ---------------- */
+
+  var openPapers = {};
+
+  function decField(id, k, label, val) {
+    return '<label>' + label + '</label><textarea rows="2" data-field="rp-note" data-id="' + id + '" data-k="' + k + '" placeholder="…">' + esc(val || '') + '</textarea>';
+  }
+
+  function paperCard(p) {
+    var open = !!openPapers[p.id];
+    var note = p.note || {};
+    return '<div class="paper-item">' +
+      '<div class="pmeta"><span class="jname">' + esc(p.journal || '未标注期刊') + '</span>' +
+        '<span class="m2">' + esc(p.date || '') + (p.pmid ? ' · PMID ' + esc(p.pmid) : '') + '</span></div>' +
+      '<div class="rtitle">' + esc(p.title) + '</div>' +
+      (p.abstract ? '<div class="pab">' + esc(p.abstract) + '</div>' : '') +
+      '<div class="pacts">' +
+        '<button class="linkbtn" data-act="rp-toggle" data-id="' + p.id + '">' + (open ? '收起' : '拆解') + '</button>' +
+        (p.pmid ? '<a class="linkbtn" href="https://pubmed.ncbi.nlm.nih.gov/' + esc(p.pmid) + '/" target="_blank" rel="noopener">PubMed ↗</a>' : '') +
+        '<button class="linkbtn" data-act="rp-del" data-id="' + p.id + '">删除</button>' +
+      '</div>' +
+      (open ? '<div class="decomp">' +
+        decField(p.id, 'q', '研究问题', note.q) +
+        decField(p.id, 'm', '方法 / 样本', note.m) +
+        decField(p.id, 'c', '关键结论', note.c) +
+        decField(p.id, 'w', '写作思路（自动提取）', note.w) +
+        decField(p.id, 't', '可迁移到我的论文', note.t) +
+      '</div>' : '') +
+    '</div>';
+  }
+
+  /* ---------------- 页面：科研 ---------------- */
+
+  function isSecDone(sec, k) {
+    if (sec.repeat && sec.repeat !== 'none') return !!sec.log[k];
+    return !!sec.done;
+  }
+
+  function projStats(p) {
+    var total = 0, done = 0;
+    p.sections.forEach(function (t) {
+      if (!t.repeat || t.repeat === 'none') { total++; if (t.done) done++; }
+    });
+    return { total: total, done: done };
+  }
+
+  function nextMilestone(p) {
+    return p.miles.filter(function (m) { return !m.done && m.date; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0] || null;
+  }
+
+  function findProject(id) {
+    return S.projects.filter(function (p) { return p.id === id; })[0];
+  }
+
+  function toSecid(code) {
+    var c = String(code).replace(/\D/g, '');
+    if (c.length !== 6) return '';
+    return (/^[69]/.test(c) ? 'sh' : 'sz') + c;
+  }
+
+  function parseTencent(code) {
+    var raw = window['v_' + code];
+    if (!raw) return null;
+    var f = String(raw).split('~');
+    if (f.length < 6) return null;
+    var price = parseFloat(f[3]);
+    var prev = parseFloat(f[4]);
+    if (!isFinite(price) || !isFinite(prev) || !prev) return null;
+    return { code: code, name: f[1] || code, price: price, pct: (price - prev) / prev * 100 };
+  }
+
+  function loadTencent(codes, cb) {
+    var s = document.createElement('script');
+    s.charset = 'gbk';
+    s.src = 'https://qt.gtimg.cn/q=' + codes.join(',') + '&_=' + Date.now();
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      cb(new Error('行情接口超时'));
+    }, 9000);
+    s.onload = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cb(null);
+      if (s.parentNode) s.parentNode.removeChild(s);
+    };
+    s.onerror = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cb(new Error('行情接口不可用'));
+    };
+    document.head.appendChild(s);
+  }
+
+  function titleHtml(p) {
+    if (langMode === 'en') return esc(p.titleEn || p.title);
+    if (langMode === 'zh') return esc(p.title);
+    return esc(p.title) + (p.titleEn ? '<span class="t-en">' + esc(p.titleEn) + '</span>' : '');
+  }
+
+  function stageSteps(p) {
+    var cur = STAGES.indexOf(p.stage);
+    if (cur < 0) cur = 0;
+    return '<div class="steps">' + STAGES.map(function (s, i) {
+      var cls = i < cur ? 'done' : (i === cur ? 'now' : '');
+      return '<div class="step ' + cls + '">' +
+        '<span class="stepname">' + esc(s) + '</span>' +
+        (i === cur ? '<span class="stepnow">当前</span>' : '') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function projectCard(p) {
+    var st = projStats(p);
+    var nm = nextMilestone(p);
+    var late = nm && nm.date < todayKey();
+    return '<div class="proj ' + (p.done ? 'is-done' : '') + '" data-act="open-project" data-id="' + p.id + '">' +
+      '<div class="proj-top">' +
+        '<button class="star ' + (p.starred ? 'on' : '') + '" data-act="proj-star" data-id="' + p.id + '">' + (p.starred ? '★' : '☆') + '</button>' +
+        '<span class="proj-title">' + titleHtml(p) + '</span>' +
+        (p.done ? '<span class="tag">已完成</span>' : '') +
+      '</div>' +
+      '<div class="proj-meta">' +
+        '<span class="tag">' + esc(p.type) + '</span>' +
+        '<span class="tag">' + esc(p.version) + '</span>' +
+        '<span class="tag">' + esc(p.stage) + '</span>' +
+        (nm ? '<span class="tag ' + (late ? 'tag-warn' : '') + '">' + esc(nm.date) + ' ' + esc(nm.title) + '</span>' : '') +
+      '</div>' +
+      '<div class="proj-foot">段落 ' + st.done + '/' + st.total + ' · 文献 ' + p.refs.length + ' · 意见 ' + p.notes.length + '</div>' +
+      stageSteps(p) +
+    '</div>';
+  }
+
+  function repeatsOn(repeat, k) {
+    if (repeat === 'daily') return true;
+    var d = new Date(k + 'T00:00:00');
+    if (repeat === 'weekly') return d.getDay() === 1;
+    if (repeat === 'monthly') return d.getDate() === 1;
+    return false;
+  }
+
+  function dayItems(k) {
+    var out = [];
+    S.projects.forEach(function (p) {
+      p.miles.forEach(function (m) {
+        if (m.date === k) out.push({ kind: 'mile', p: p, m: m });
+      });
+      p.sections.forEach(function (s) {
+        if (s.repeat !== 'none' && repeatsOn(s.repeat, k)) out.push({ kind: 'sec', p: p, s: s, done: !!s.log[k] });
+      });
+    });
+    return out;
+  }
+
+  function dayList(k) {
+    var items = dayItems(k);
+    if (!items.length) return '<p class="empty">这一天没有安排</p>';
+    return '<ul class="todo">' + items.map(function (it) {
+      var done = it.kind === 'mile' ? it.m.done : it.done;
+      var label = it.kind === 'mile' ? it.m.title : it.s.text;
+      return '<li class="' + (done ? 'done' : '') + '">' +
+        '<button class="ck" data-act="day-toggle" data-kind="' + it.kind + '" data-pid="' + it.p.id + '" data-id="' + (it.kind === 'mile' ? it.m.id : it.s.id) + '" data-date="' + k + '">' + (done ? '✓' : '') + '</button>' +
+        '<span class="txt">' + esc(label) + '</span>' +
+        '<span class="cat">' + esc(it.p.title.slice(0, 8)) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function researchDay() {
+    return '<section class="card">' +
+      '<div class="chead"><h2>' + esc(selDate) + '</h2><span class="aside">重复待办 + 当日截止</span></div>' +
+      dayList(selDate) +
+      '</section>';
+  }
+
+  function researchMonth() {
+    var y = calRef.getFullYear(), m = calRef.getMonth();
+    var off = (new Date(y, m, 1).getDay() + 6) % 7;
+    var days = new Date(y, m + 1, 0).getDate();
+    var marks = {};
+
+    S.projects.forEach(function (p) {
+      p.miles.forEach(function (ms) {
+        if (!ms.date) return;
+        var d = new Date(ms.date + 'T00:00:00');
+        if (d.getFullYear() === y && d.getMonth() === m) marks[d.getDate()] = (marks[d.getDate()] || 0) + 1;
+      });
+    });
+
+    var cells = '';
+    for (var i = 0; i < off; i++) cells += '<div class="cal-cell"></div>';
+    for (var d = 1; d <= days; d++) {
+      var key = y + '-' + pad(m + 1) + '-' + pad(d);
+      cells += '<div class="cal-cell ' + (key === selDate ? 'sel' : '') + '" data-act="cal-pick" data-date="' + key + '">' +
+        '<span>' + d + '</span>' + (marks[d] ? '<i class="cdot"></i>' : '') + '</div>';
+    }
+
+    return '<section class="card">' +
+      '<div class="chead"><button class="linkbtn" data-act="cal-prev">‹ 上月</button>' +
+        '<h2>' + y + ' 年 ' + (m + 1) + ' 月</h2>' +
+        '<button class="linkbtn" data-act="cal-next">下月 ›</button></div>' +
+      '<div class="cal">' + ['一','二','三','四','五','六','日'].map(function (w) { return '<div class="cal-w">' + w + '</div>'; }).join('') + cells + '</div>' +
+      '<div class="chead" style="margin-top:14px"><h2>' + esc(selDate) + '</h2></div>' +
+      dayList(selDate) +
+      '</section>';
+  }
+
+  function researchList() {
+    var star = S.projects.filter(function (p) { return p.starred && !p.done; });
+    var other = S.projects.filter(function (p) { return !(p.starred && !p.done); });
+    var h = '';
+    if (star.length) {
+      h += '<section class="card"><div class="chead"><h2>重点项目</h2></div>' + star.map(projectCard).join('') + '</section>';
+    }
+    h += '<section class="card"><div class="chead"><h2>全部项目</h2><span class="aside">点卡片进入子页</span></div>' +
+      (other.length ? other.map(projectCard).join('') : '<p class="empty">没有其他项目</p>') +
+      '<form class="addrow" data-act="proj-add"><input type="text" name="title" placeholder="新增项目名称…" autocomplete="off"><button class="btn-primary" type="submit">添加</button></form>' +
+      '</section>';
+    return h;
+  }
+
+  function litRadarCard() {
+    var r = S.report;
+    var papers = r.papers.length
+      ? r.papers.map(paperCard).join('')
+      : '<p class="empty">点「拉取最新」，自动抓取你方向的最新 SCI 论文</p>';
+
+    return '<section class="card">' +
+      '<div class="chead"><h2>文献雷达 · 自动拆解</h2><span class="aside">' + (r.fetchedAt ? '更新于 ' + esc(r.fetchedAt) : '未更新') + '</span></div>' +
+      '<div class="termrow"><input type="text" data-field="term" value="' + esc(r.term) + '" placeholder="PubMed 检索式"></div>' +
+      '<div class="pacts" style="margin-top:10px">' +
+        '<button class="btn-primary" data-act="rp-fetch">拉取最新</button>' +
+        '<button class="linkbtn" data-act="rp-top">只看顶刊</button>' +
+        '<button class="linkbtn" data-act="rp-default">恢复我的方向</button>' +
+        '<button class="linkbtn" data-act="rp-clear">清空</button>' +
+      '</div>' +
+      '<div class="msg" id="fetchMsg"></div>' +
+      '<div class="srcline" style="margin-bottom:2px"><span class="tag">PubMed</span><span class="tag">最新 6 篇</span><span class="tag">自动提取写作骨架</span></div>' +
+      papers +
+      '</section>';
+  }
+
+  function renderResearch() {
+    var head = '<div class="phead"><h1>科研</h1><p>' + S.projects.length + ' 个项目 · 论文写作与进度</p></div>' +
+      '<div class="seg">' +
+        '<button class="' + (rMode === 'list' ? 'on' : '') + '" data-act="rmode" data-mode="list">列表</button>' +
+        '<button class="' + (rMode === 'day' ? 'on' : '') + '" data-act="rmode" data-mode="day">日</button>' +
+        '<button class="' + (rMode === 'month' ? 'on' : '') + '" data-act="rmode" data-mode="month">月</button>' +
+      '</div>' +
+      '<div class="seg">' +
+        '<button class="' + (langMode === 'zh' ? 'on' : '') + '" data-act="lang" data-mode="zh">中文</button>' +
+        '<button class="' + (langMode === 'en' ? 'on' : '') + '" data-act="lang" data-mode="en">EN</button>' +
+        '<button class="' + (langMode === 'both' ? 'on' : '') + '" data-act="lang" data-mode="both">中英对照</button>' +
+      '</div>';
+
+    var body = rMode === 'list' ? researchList() : rMode === 'day' ? researchDay() : researchMonth();
+    return '<div class="page">' + head + body +
+      pushSection('research', '课题相关文献 · 写作拆解', '每日 07:30 ｜ 近 3 个月 ｜ IF≥3 优先') +
+      '</div>';
+  }
+
+  function renderProject() {
+    var p = S.projects.filter(function (x) { return x.id === currentProject; })[0];
+    if (!p) { view = 'research'; return renderResearch(); }
+    var st = projStats(p);
+
+    var head = '<section class="card">' +
+      '<input class="proj-name" type="text" data-field="proj-title" data-id="' + p.id + '" value="' + esc(p.title) + '">' +
+      '<input class="proj-name en" type="text" data-field="proj-title-en" data-id="' + p.id + '" value="' + esc(p.titleEn || '') + '" placeholder="English title（可选）">' +
+      '<div class="proj-meta" style="margin-top:10px">' +
+        '<span class="tag">' + esc(p.type) + '</span>' +
+        '<span class="tag">段落 ' + st.done + '/' + st.total + '</span>' +
+        '<span class="tag">更新 ' + esc(p.updated) + '</span>' +
+      '</div>' +
+      '<div class="prow" style="margin-top:10px">' +
+        '<input class="mini" type="text" data-field="proj-version" data-id="' + p.id + '" value="' + esc(p.version) + '" placeholder="版本 v1">' +
+      '</div>' +
+      '<div class="stage-bar" style="margin-top:8px">' + STAGES.map(function (s) {
+        return '<button class="stage ' + (p.stage === s ? 'on' : '') + '" data-act="proj-stage" data-id="' + p.id + '" data-stage="' + s + '">' + s + '</button>';
+      }).join('') + '</div>' +
+      '<div class="pacts" style="margin-top:12px">' +
+        '<button class="linkbtn" data-act="proj-star" data-id="' + p.id + '">' + (p.starred ? '★ 重要' : '☆ 标为重要') + '</button>' +
+        '<button class="linkbtn" data-act="proj-done" data-id="' + p.id + '">' + (p.done ? '✓ 已完成' : '标记完成') + '</button>' +
+        '<button class="linkbtn danger" data-act="proj-del" data-id="' + p.id + '">删除项目</button>' +
+      '</div>' +
+    '</section>';
+
+    var secs = '<section class="card">' +
+      '<div class="chead"><h2>待写段落</h2><span class="aside">勾选不影响重复序列</span></div>' +
+      (p.sections.length ? '<ul class="todo">' + p.sections.map(function (s) {
+        var done = isSecDone(s, todayKey());
+        return '<li class="' + (done ? 'done' : '') + '">' +
+          '<button class="ck" data-act="sec-toggle" data-pid="' + p.id + '" data-id="' + s.id + '">' + (done ? '✓' : '') + '</button>' +
+          '<div class="bbody">' +
+            (langMode !== 'en' ? '<input class="rt" data-field="sec-zh" data-pid="' + p.id + '" data-id="' + s.id + '" value="' + esc(s.text) + '" placeholder="中文段落">' : '') +
+            (langMode !== 'zh' ? '<input class="rt rt-en" data-field="sec-en" data-pid="' + p.id + '" data-id="' + s.id + '" value="' + esc(s.textEn || '') + '" placeholder="English paragraph">' : '') +
+          '</div>' +
+          '<select class="mini-sel" data-field="sec-repeat" data-pid="' + p.id + '" data-id="' + s.id + '">' +
+            REPEATS.map(function (r) { return '<option value="' + r.id + '"' + (s.repeat === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
+          '</select>' +
+          '<button class="del" data-act="sec-del" data-pid="' + p.id + '" data-id="' + s.id + '">×</button></li>';
+      }).join('') + '</ul>' : '<p class="empty">还没有段落计划</p>') +
+      '<form class="addrow" data-act="sec-add" data-pid="' + p.id + '">' +
+        '<input type="text" name="text" placeholder="中文段落，如 写 Introduction 第三段…" autocomplete="off">' +
+        (langMode !== 'zh' ? '<input type="text" name="textEn" placeholder="English paragraph" autocomplete="off">' : '') +
+        '<button class="btn-primary" type="submit">添加</button></form>' +
+    '</section>';
+
+    var miles = '<section class="card">' +
+      '<div class="chead"><h2>截止节点</h2><span class="aside">' + p.miles.length + ' 个</span></div>' +
+      (p.miles.length ? '<ul class="todo">' + p.miles.slice().sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; }).map(function (m) {
+        return '<li class="' + (m.done ? 'done' : '') + '">' +
+          '<button class="ck" data-act="mile-toggle2" data-pid="' + p.id + '" data-id="' + m.id + '">' + (m.done ? '✓' : '') + '</button>' +
+          '<span class="cat">' + esc(m.date || '无日期') + '</span>' +
+          '<div class="bbody">' +
+            (langMode !== 'en' ? '<input class="rt" data-field="mile-zh" data-pid="' + p.id + '" data-id="' + m.id + '" value="' + esc(m.title) + '" placeholder="中文名称">' : '') +
+            (langMode !== 'zh' ? '<input class="rt rt-en" data-field="mile-en" data-pid="' + p.id + '" data-id="' + m.id + '" value="' + esc(m.titleEn || '') + '" placeholder="English">' : '') +
+          '</div>' +
+          '<button class="del" data-act="mile-del2" data-pid="' + p.id + '" data-id="' + m.id + '">×</button></li>';
+      }).join('') + '</ul>' : '<p class="empty">设置投稿、返修等关键日期</p>') +
+      '<form class="addrow" data-act="mile-add2" data-pid="' + p.id + '">' +
+        '<input type="date" name="date"><input type="text" name="title" placeholder="节点名称，如 投稿" autocomplete="off">' +
+        (langMode !== 'zh' ? '<input type="text" name="titleEn" placeholder="English" autocomplete="off">' : '') +
+        '<button class="btn-primary" type="submit">添加</button></form>' +
+    '</section>';
+
+    var refs = '<section class="card">' +
+      '<div class="chead"><h2>文献清单</h2><span class="aside">' + p.refs.length + ' 条</span></div>' +
+      (p.refs.length ? '<ul class="todo">' + p.refs.map(function (r) {
+        return '<li>' +
+          '<div class="bbody">' +
+            (langMode !== 'en' ? '<input class="rt" data-field="ref-zh" data-pid="' + p.id + '" data-id="' + r.id + '" value="' + esc(r.text) + '" placeholder="中文标题或要点">' : '') +
+            (langMode !== 'zh' ? '<input class="rt rt-en" data-field="ref-en" data-pid="' + p.id + '" data-id="' + r.id + '" value="' + esc(r.textEn || '') + '" placeholder="English title">' : '') +
+            (r.url ? '<a class="linkbtn" href="' + esc(r.url) + '" target="_blank" rel="noopener">打开原文 ↗</a>' : '') +
+          '</div>' +
+          '<button class="del" data-act="ref-del" data-pid="' + p.id + '" data-id="' + r.id + '">×</button></li>';
+      }).join('') + '</ul>' : '<p class="empty">把关键文献记在这里</p>') +
+      '<form class="addrow" data-act="ref-add" data-pid="' + p.id + '">' +
+        '<input type="text" name="text" placeholder="文献标题或要点…" autocomplete="off">' +
+        (langMode !== 'zh' ? '<input type="text" name="textEn" placeholder="English title（可选）" autocomplete="off">' : '') +
+        '<input type="text" name="url" placeholder="链接（可选）" autocomplete="off">' +
+        '<button class="btn-primary" type="submit">添加</button></form>' +
+    '</section>';
+
+    var notes = '<section class="card">' +
+      '<div class="chead"><h2>修改意见</h2><span class="aside">导师 / 审稿人</span></div>' +
+      (p.notes.length ? '<ul class="todo">' + p.notes.map(function (n) {
+        return '<li class="' + (n.done ? 'done' : '') + '">' +
+          '<button class="ck" data-act="note-toggle" data-pid="' + p.id + '" data-id="' + n.id + '">' + (n.done ? '✓' : '') + '</button>' +
+          '<div class="bbody">' +
+            (langMode !== 'en' ? '<input class="rt" data-field="note-zh" data-pid="' + p.id + '" data-id="' + n.id + '" value="' + esc(n.text) + '" placeholder="中文意见">' : '') +
+            (langMode !== 'zh' ? '<input class="rt rt-en" data-field="note-en" data-pid="' + p.id + '" data-id="' + n.id + '" value="' + esc(n.textEn || '') + '" placeholder="Reviewer comment">' : '') +
+          '</div>' +
+          '<button class="del" data-act="note-del" data-pid="' + p.id + '" data-id="' + n.id + '">×</button></li>';
+      }).join('') + '</ul>' : '<p class="empty">暂无修改意见</p>') +
+      '<form class="addrow" data-act="note-add" data-pid="' + p.id + '">' +
+        '<input type="text" name="text" placeholder="记录一条修改意见…" autocomplete="off">' +
+        (langMode !== 'zh' ? '<input type="text" name="textEn" placeholder="Reviewer comment" autocomplete="off">' : '') +
+        '<button class="btn-primary" type="submit">添加</button></form>' +
+    '</section>';
+
+    return '<div class="page">' +
+      '<button class="linkbtn back" data-act="back-research">← 返回科研</button>' +
+      '<div class="seg">' +
+        '<button class="' + (langMode === 'zh' ? 'on' : '') + '" data-act="lang" data-mode="zh">中文</button>' +
+        '<button class="' + (langMode === 'en' ? 'on' : '') + '" data-act="lang" data-mode="en">EN</button>' +
+        '<button class="' + (langMode === 'both' ? 'on' : '') + '" data-act="lang" data-mode="both">中英对照</button>' +
+      '</div>' +
+      '<div class="phead"><h1>' + titleHtml(p) + '</h1><p>' + esc(p.type) + ' · ' + esc(p.version) + '</p></div>' +
+      head + secs + miles + refs + notes +
+    '</div>';
+  }
+
+  /* ---------------- 页面：工作板块 ---------------- */
+
+  var NEXT_STEP = {
+    'AI教学综述论文': '梳理近三年 AI 与医学教育交叉综述的框架，确定切入角度与图表清单',
+    'Bartter': '整理本例电解质、心电图与用药时间轴，确定病例报告的讨论主线',
+    '心衰快速滴定': '与英方对齐滴定时间窗与观察终点，确认本地可执行路径',
+    'NHance': '固定数据集与评价指标，先跑通基线模型再谈改进'
+  };
+
+  function nextStepOf(p) {
+    for (var k in NEXT_STEP) {
+      if (p.title.indexOf(k) >= 0) return NEXT_STEP[k];
+    }
+    return '按当前阶段推进';
+  }
+
+  function roProject(p) {
+    var nm = nextMilestone(p);
+    return '<div class="proj">' +
+      '<div class="proj-top">' +
+        '<span class="proj-title">' + titleHtml(p) + '</span>' +
+        '<span class="tag">' + esc(p.stage) + '</span>' +
+      '</div>' +
+      '<div class="pnext">下一步：' + esc(nextStepOf(p)) + '</div>' +
+      '<div class="proj-foot">' + (nm ? '截止 ' + esc(nm.date) + ' · ' + esc(nm.title) : '截止时间待设定') +
+        ' · 版本 ' + esc(p.version) + '</div>' +
+      stageSteps(p) +
+    '</div>';
+  }
+
+  /* ---------------- 电脑 ↔ 手机 数据同步 ---------------- */
+
+  var SYNC_BUSY = false;
+  var SYNC_TIMER = null;
+  var SYNC_ALERTED = false;
+
+  function syncCfg() {
+    S.sync = S.sync && typeof S.sync === 'object' ? S.sync : { url: '', token: '', at: '' };
+    return S.sync;
+  }
+
+  function syncBase() {
+    var u = (syncCfg().url || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    if (!/^https?:\/\//.test(u)) u = 'http://' + u;
+    return u;
+  }
+
+  function syncHeaders() {
+    var h = { 'Content-Type': 'application/json' };
+    var t = (syncCfg().token || '').trim();
+    if (t) h['X-Token'] = t;
+    return h;
+  }
+
+  function syncPayload() {
+    var copy = {};
+    Object.keys(S).forEach(function (k) { if (k !== 'sync' && k !== 'cloud') copy[k] = S[k]; });
+    return copy;
+  }
+
+  /* ---------------- 云端同步（Supabase） ---------------- */
+
+  var CLOUD_BUSY = false;
+  var CLOUD_TIMER = null;
+
+  function cloudCfg() {
+    S.cloud = S.cloud && typeof S.cloud === 'object' ? S.cloud : { url: '', key: '', at: '' };
+    return S.cloud;
+  }
+
+  function cloudBase() {
+    return (cloudCfg().url || '').trim().replace(/\/+$/, '');
+  }
+
+  function cloudKey() {
+    return (cloudCfg().key || '').trim();
+  }
+
+  function cloudReady() {
+    return !!(cloudBase() && cloudKey());
+  }
+
+  function cloudHeaders(extra) {
+    var h = {
+      'apikey': cloudKey(),
+      'Authorization': 'Bearer ' + cloudKey(),
+      'Content-Type': 'application/json'
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  function cloudSay(msg) {
+    var el = document.getElementById('cloudState');
+    if (el) el.textContent = msg;
+  }
+
+  function cloudPush() {
+    var at = new Date().toISOString();
+    return fetch(cloudBase() + '/rest/v1/workbench', {
+      method: 'POST',
+      headers: cloudHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify([{ id: 'nancy', payload: syncPayload(), updated_at: at }])
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('Key 无权限或 RLS 未配置');
+      if (!r.ok) throw new Error('写入失败 HTTP ' + r.status);
+    }).then(function () {
+      S.updatedAt = at;
+      cloudCfg().at = at;
+      localStorage.setItem(KEY, JSON.stringify(S));
+      cloudSay('已上传到云端 · ' + syncFmt(at));
+    });
+  }
+
+  function cloudSync(silent) {
+    if (!cloudReady()) { cloudSay('先填写 Supabase URL 与 anon key'); return; }
+    if (CLOUD_BUSY) return;
+    CLOUD_BUSY = true;
+    cloudSay('同步中…');
+    fetch(cloudBase() + '/rest/v1/workbench?id=eq.nancy&select=payload,updated_at', {
+      headers: cloudHeaders(), cache: 'no-store'
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('Key 无权限或 RLS 未配置');
+      if (!r.ok) throw new Error('读取失败 HTTP ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var row = (rows && rows[0]) || null;
+      var remoteAt = row ? (row.updated_at || '') : '';
+      var localAt = S.updatedAt || '';
+      if (row && row.payload && remoteAt && remoteAt > localAt) {
+        var cfg = cloudCfg();
+        S = normalize(row.payload);
+        S.cloud = cfg;
+        S.updatedAt = remoteAt;
+        cfg.at = remoteAt;
+        localStorage.setItem(KEY, JSON.stringify(S));
+        render();
+        cloudSay('已从云端拉取 · ' + syncFmt(remoteAt));
+        return null;
+      }
+      return cloudPush();
+    }).catch(function (e) {
+      cloudSay('同步失败：' + (e.message || '网络异常'));
+      if (!silent) alert('云端同步失败：' + (e.message || '网络异常') + '\n请检查 URL、anon key 与建表语句是否已执行。');
+    }).then(function () { CLOUD_BUSY = false; });
+  }
+
+  function queueCloud() {
+    if (!cloudReady() || CLOUD_BUSY) return;
+    clearTimeout(CLOUD_TIMER);
+    CLOUD_TIMER = setTimeout(function () {
+      CLOUD_BUSY = true;
+      cloudPush().catch(function (e) {
+        cloudSay('同步失败：' + (e.message || '网络异常'));
+      }).then(function () { CLOUD_BUSY = false; });
+    }, 1500);
+  }
+
+  function cloudCard() {
+    var cfg = cloudCfg();
+    var state = cfg.at ? ('上次同步 ' + syncFmt(cfg.at)) : (cloudReady() ? '已配置，待同步' : '未配置');
+    return '<section class="card">' +
+      '<div class="chead"><h2>☁️ 云端同步 · Supabase</h2>' +
+        '<button class="btn-ghost" data-act="cloud-now">立即同步</button></div>' +
+      '<div class="livebar" id="cloudState">' + esc(state) + '</div>' +
+      '<div class="addrow" style="margin-bottom:8px">' +
+        '<input type="text" data-field="cloud-url" value="' + esc(cfg.url || '') + '" placeholder="https://xxxx.supabase.co">' +
+      '</div>' +
+      '<div class="addrow">' +
+        '<input type="text" data-field="cloud-key" value="' + esc(cfg.key || '') + '" placeholder="anon public key">' +
+        '<button class="btn-primary" data-act="cloud-now">保存并同步</button>' +
+      '</div>' +
+      '<p class="hint">在 Supabase 新建项目后，先执行建表语句，再填入 Project URL 与 anon key。之后电脑、手机、平板打开都是同一份数据，不需要电脑开机。</p>' +
+      '</section>';
+  }
+
+  function syncSay(msg) {
+    var el = document.getElementById('syncState');
+    if (el) el.textContent = msg;
+  }
+
+  function syncFmt(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function pushRemote() {
+    var base = syncBase();
+    var at = new Date().toISOString();
+    return fetch(base + '/api/data', {
+      method: 'POST', headers: syncHeaders(),
+      body: JSON.stringify({ updated_at: at, payload: syncPayload() })
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('令牌不匹配');
+      if (!r.ok) throw new Error('写入失败 HTTP ' + r.status);
+      return r.json();
+    }).then(function () {
+      S.updatedAt = at;
+      syncCfg().at = at;
+      localStorage.setItem(KEY, JSON.stringify(S));
+      syncSay('已推送到电脑 · ' + syncFmt(at));
+    });
+  }
+
+  function syncNow(silent) {
+    var base = syncBase();
+    if (!base) { syncSay('先填写电脑服务地址，如 http://192.168.0.117:8931'); return; }
+    if (SYNC_BUSY) return;
+    SYNC_BUSY = true;
+    syncSay('同步中…');
+    fetch(base + '/api/data', { headers: syncHeaders(), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) throw new Error('令牌不匹配');
+        if (!r.ok) throw new Error('读取失败 HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        var remoteAt = j.updated_at || '';
+        var localAt = S.updatedAt || '';
+        if (j.payload && remoteAt && remoteAt > localAt) {
+          var cfg = syncCfg();
+          S = normalize(j.payload);
+          S.sync = cfg;
+          S.updatedAt = remoteAt;
+          cfg.at = remoteAt;
+          localStorage.setItem(KEY, JSON.stringify(S));
+          render();
+          syncSay('已从电脑拉取 · ' + syncFmt(remoteAt));
+          return null;
+        }
+        return pushRemote();
+      })
+      .catch(function (e) {
+        syncSay('同步失败：' + (e.message || '网络异常'));
+        if (!silent && !SYNC_ALERTED) {
+          SYNC_ALERTED = true;
+          alert('同步失败：' + (e.message || '网络异常') + '\n请确认电脑已开机，且手机与电脑在同一 Wi-Fi。');
+        }
+      })
+      .then(function () { SYNC_BUSY = false; });
+  }
+
+  function queueSync() {
+    if (!syncBase() || SYNC_BUSY) return;
+    clearTimeout(SYNC_TIMER);
+    SYNC_TIMER = setTimeout(function () {
+      SYNC_BUSY = true;
+      pushRemote().catch(function (e) {
+        syncSay('同步失败：' + (e.message || '网络异常'));
+      }).then(function () { SYNC_BUSY = false; });
+    }, 1500);
+  }
+
+  function syncCard() {
+    var cfg = syncCfg();
+    var state = cfg.at ? ('上次同步 ' + syncFmt(cfg.at)) : '尚未同步';
+    return '<section class="card">' +
+      '<div class="chead"><h2>☁️ 电脑 ↔ 手机 数据同步</h2>' +
+        '<button class="btn-ghost" data-act="sync-now">立即同步</button></div>' +
+      '<div class="livebar" id="syncState">' + esc(state) + '</div>' +
+      '<div class="addrow" style="margin-bottom:8px">' +
+        '<input type="text" data-field="sync-url" value="' + esc(cfg.url || '') + '" placeholder="http://192.168.0.117:8931">' +
+      '</div>' +
+      '<div class="addrow">' +
+        '<input type="text" data-field="sync-token" value="' + esc(cfg.token || '') + '" placeholder="令牌（可留空）">' +
+        '<button class="btn-primary" data-act="sync-now">保存并同步</button>' +
+      '</div>' +
+      '<p class="hint">手机与电脑连同一 Wi-Fi，填电脑地址即可互通；电脑端同步服务已设为登录后自动启动。数据只在你的两台设备之间传输，不经过第三方服务器。</p>' +
+      '</section>';
+  }
+
+  /* ---------------- 周报与复盘 ---------------- */
+
+  function isoWeekNo(d) {
+    var t = new Date(d);
+    t.setHours(0, 0, 0, 0);
+    t.setDate(t.getDate() + 3 - ((t.getDay() + 6) % 7));
+    var w1 = new Date(t.getFullYear(), 0, 4);
+    return 1 + Math.round(((t - w1) / 86400000 - 3 + ((w1.getDay() + 6) % 7)) / 7);
+  }
+
+  function weekBounds(ws) {
+    var s = new Date(ws), e = new Date(ws);
+    e.setDate(e.getDate() + 6);
+    return { start: keyOf(s), end: keyOf(e) };
+  }
+
+  function inRange(k, start, end) {
+    return !!k && k >= start && k <= end;
+  }
+
+  function weekStats(ws) {
+    var b = weekBounds(ws);
+    var todos = 0, done = 0;
+    Object.keys(S.days || {}).forEach(function (k) {
+      if (!inRange(k, b.start, b.end)) return;
+      ((S.days[k] || {}).todos || []).forEach(function (t) {
+        todos++;
+        if (t.done) done++;
+      });
+    });
+
+    var radarDocs = 0, studyDocs = 0;
+    (PUSH_INDEX || []).forEach(function (f) {
+      if (!inRange(f.date, b.start, b.end)) return;
+      if (f.module === 'radar') radarDocs++;
+      else if (f.module === 'study') studyDocs++;
+    });
+
+    var learned = 0, review = 0, favCount = 0, favList = [];
+    Object.keys(S.study || {}).forEach(function (k) {
+      var r = S.study[k] || {};
+      var dk = r.date || k;
+      if (!inRange(dk, b.start, b.end)) return;
+      if (r.tag === 'learned') learned++;
+      else if (r.tag === 'review') review++;
+      else if (r.tag === 'fav') {
+        favCount++;
+        favList.push({ date: dk, title: r.title || '' });
+      }
+    });
+
+    var read = 0, bind = 0;
+    Object.keys(S.radar || {}).forEach(function (pm) {
+      if (!inRange((S.radarAt || {})[pm], b.start, b.end)) return;
+      if (S.radar[pm] === 'read') read++;
+      else if (S.radar[pm] === 'bind') bind++;
+    });
+
+    var seg = 0, hit = {};
+    S.projects.forEach(function (p) {
+      p.sections.forEach(function (s) {
+        Object.keys(s.log || {}).forEach(function (dk) {
+          if (inRange(dk, b.start, b.end) && s.log[dk]) { seg++; hit[p.id] = 1; }
+        });
+      });
+    });
+
+    var lifeDone = 0, lifeTotal = 0;
+    var daily = ['english', 'sleep', 'diet'];
+    var weeklyIds = ['exercise', 'beauty'];
+    for (var i = 0; i < 7; i++) {
+      var dd = new Date(b.start + 'T00:00:00');
+      dd.setDate(dd.getDate() + i);
+      var ck = ((S.days[keyOf(dd)] || {}).checkins) || {};
+      daily.forEach(function (id) { lifeTotal++; if (ck[id]) lifeDone++; });
+    }
+    weeklyIds.forEach(function (id) {
+      lifeTotal++;
+      for (var j = 0; j < 7; j++) {
+        var wd = new Date(b.start + 'T00:00:00');
+        wd.setDate(wd.getDate() + j);
+        if (((S.days[keyOf(wd)] || {}).checkins || {})[id]) { lifeDone++; return; }
+      }
+    });
+
+    return {
+      start: b.start, end: b.end,
+      rate: todos ? Math.round(done / todos * 100) : null,
+      papers: radarDocs * 3, studyDocs: studyDocs,
+      learned: learned, review: review, favCount: favCount, favList: favList,
+      read: read, bind: bind,
+      seg: seg, projCount: Object.keys(hit).length,
+      lifeDone: lifeDone, lifeTotal: lifeTotal,
+      famJ: (S.family.jiajia || []).length,
+      famM: (S.family.mama || []).length
+    };
+  }
+
+  function makeWeekly(ws) {
+    var st = weekStats(ws);
+    var old = S.weekly[keyOf(weekStart(ws))] || {};
+    var now = new Date();
+    return {
+      wk: keyOf(weekStart(ws)),
+      weekNo: isoWeekNo(ws),
+      start: st.start, end: st.end,
+      generatedAt: keyOf(now) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      kpi: { rate: st.rate, papers: st.papers, study: st.studyDocs, fav: st.favCount },
+      radar: { read: st.read, bind: st.bind },
+      study: { learned: st.learned, review: st.review, total: st.studyDocs },
+      seg: st.seg,
+      life: { done: st.lifeDone, total: st.lifeTotal },
+      family: { jiajia: st.famJ, mama: st.famM },
+      paperLines: S.projects.map(function (p) { return p.title + ' · 当前阶段 ' + p.stage; }),
+      favList: st.favList,
+      note: old.note || ''
+    };
+  }
+
+  function autoWeekly() {
+    var now = new Date();
+    var ws = weekStart(now);
+    var changed = false;
+    for (var i = 0; i < 3; i++) {
+      var w = new Date(ws);
+      w.setDate(w.getDate() - i * 7);
+      var due = new Date(w);
+      due.setDate(due.getDate() + 6);
+      due.setHours(20, 0, 0, 0);
+      if (now < due) continue;
+      var key = keyOf(w);
+      if (S.weekly[key]) continue;
+      var st = weekStats(w);
+      var hasData = st.papers || st.studyDocs || st.read || st.bind ||
+        st.learned || st.review || st.favCount || st.seg || st.lifeDone;
+      if (!hasData) continue;
+      S.weekly[key] = makeWeekly(w);
+      changed = true;
+    }
+    if (changed) save();
+  }
+
+  function kpiTile(name, value, unit) {
+    return '<div class="kpi"><div class="kn">' + name + '</div>' +
+      '<div class="kv">' + value + (unit ? '<span class="ku">' + unit + '</span>' : '') + '</div></div>';
+  }
+
+  function weeklyReportHtml(w) {
+    var favs = (w.favList || []).length
+      ? '<div class="wkfav">' + w.favList.map(function (f) {
+          return '<span class="tag">' + esc(f.date.slice(5)) + ' · ' + esc(f.title) + '</span>';
+        }).join('') + '</div>'
+      : '<p class="empty">本周暂无收藏考点</p>';
+    var pl = (w.paperLines || []).length
+      ? '<ul class="selflist">' + w.paperLines.map(function (t) {
+          return '<li>' + esc(t) + '</li>';
+        }).join('') + '</ul>'
+      : '<p class="empty">暂无课题</p>';
+    return '<div class="pnext">论文进度更新</div>' + pl +
+      '<div class="catline"><span>文献雷达</span><span class="cv">已读 ' + w.radar.read +
+        ' 篇 · 绑定项目 ' + w.radar.bind + ' 篇</span></div>' +
+      '<div class="catline"><span>每日学习</span><span class="cv">已学习 ' + w.study.learned +
+        ' 条 · 待复习 ' + w.study.review + ' 条 · 共 ' + w.study.total + ' 条</span></div>' +
+      '<div class="catline"><span>论文段落</span><span class="cv">本周完成 ' + w.seg + ' 段</span></div>' +
+      '<div class="catline"><span>生活打卡</span><span class="cv">完成 ' + (w.life ? w.life.done : 0) +
+        ' / ' + (w.life ? w.life.total : 23) + ' 次</span></div>' +
+      '<div class="catline"><span>家庭记录</span><span class="cv">甲甲 ' + (w.family ? w.family.jiajia : 0) +
+        ' 条 · 妈妈 ' + (w.family ? w.family.mama : 0) + ' 条</span></div>' +
+      '<div class="pnext" style="margin-top:10px">收藏考点清单</div>' + favs +
+      '<div class="pnext" style="margin-top:10px">下周计划（自由备注）</div>' +
+      '<textarea class="wknote" data-field="wk-note" data-wk="' + esc(w.wk) +
+        '" placeholder="记录下周计划、需要调整的节奏…">' + esc(w.note || '') + '</textarea>';
+  }
+
+  function weeklyOverviewCard() {
+    var ws = weekStart();
+    var st = weekStats(ws);
+    var b = weekBounds(ws);
+    var curKey = keyOf(ws);
+
+    return '<section class="card">' +
+      '<div class="chead"><h2>本周实时概览</h2>' +
+        '<button class="linkbtn" data-act="wk-gen">' + (S.weekly[curKey] ? '重新生成本周' : '立即生成本周') + '</button></div>' +
+      '<div class="hint" style="margin:0 0 8px">本周 ' +
+        b.start.slice(5).replace('-', '.') + '–' + b.end.slice(5).replace('-', '.') + '</div>' +
+      '<div class="kpis">' +
+        kpiTile('任务完成率', st.rate === null ? '—' : st.rate, st.rate === null ? '' : '%') +
+        kpiTile('本周文献', st.papers, '篇') +
+        kpiTile('新增学习条目', st.studyDocs, '条') +
+        kpiTile('新增收藏考点', st.favCount, '个') +
+      '</div>' +
+      '<div class="catline"><span>科研论文任务</span><span class="cv">完成段落 ' + st.seg +
+        ' 段 · 涉及 ' + st.projCount + ' 个课题</span></div>' +
+      '<div class="catline"><span>文献雷达任务</span><span class="cv">已读 ' + st.read +
+        ' 篇 · 绑定项目 ' + st.bind + ' 篇</span></div>' +
+      '<div class="catline"><span>心内科每日学习任务</span><span class="cv">已学习 ' + st.learned +
+        ' 条 · 待复习 ' + st.review + ' 条</span></div>' +
+      '<div class="catline"><span>生活打卡</span><span class="cv">完成 ' + st.lifeDone +
+        ' / ' + st.lifeTotal + ' 次</span></div>' +
+      '<div class="catline"><span>家庭记录</span><span class="cv">甲甲 ' + st.famJ +
+        ' 条 · 妈妈 ' + st.famM + ' 条</span></div>' +
+      '</section>';
+  }
+
+  function projectSummaryCard() {
+    var rows = S.projects.filter(function (p) { return !p.done; }).map(function (p) {
+      var nm = nextMilestone(p);
+      return '<div class="catline"><span>' + esc(p.title) + '</span><span class="cv">' +
+        esc(p.stage) + (nm ? ' · 截止 ' + esc(nm.date) : '') + '</span></div>';
+    }).join('');
+    return '<section class="card">' +
+      '<div class="chead"><h2>项目一览</h2><span class="aside">工作 · 生活 · 家庭</span></div>' +
+      (rows || '<p class="empty">暂无课题</p>') +
+      '<div class="catline"><span>副高考试</span><span class="cv">2027.7 · 剩 ' + countdown() + ' 天</span></div>' +
+      '<div class="catline"><span>教学 · 质量台账</span><span class="cv">每月 7 号填报 · 15 号自查</span></div>' +
+      '<div class="catline"><span>国际医疗</span><span class="cv">每周一确认排班</span></div>' +
+      '</section>';
+  }
+
+  function weeklyHistoryCard() {
+    var wks = Object.keys(S.weekly).sort().reverse();
+    var hist = wks.length ? wks.map(function (k, i) {
+      var w = S.weekly[k];
+      return '<details class="pushbox"' + (i === 0 ? ' open' : '') + '>' +
+        '<summary>第' + w.weekNo + '周 · ' + esc(w.start.slice(5).replace('-', '.')) + '–' +
+          esc(w.end.slice(5).replace('-', '.')) + ' · 生成于 ' + esc(w.generatedAt) + '</summary>' +
+        '<div class="pushbody">' + weeklyReportHtml(w) + '</div>' +
+      '</details>';
+    }).join('') : '<p class="empty">每周日 20:00 后首次打开自动生成；也可点上方「立即生成本周」</p>';
+
+    return '<section class="card">' +
+      '<div class="chead"><h2>历史周报</h2><span class="aside">' + wks.length + ' 份</span></div>' +
+      hist +
+      '</section>';
+  }
+
+  function renderReview() {
+    return '<div class="page">' +
+      phead('复盘', '全部板块的一周总结 · 每周日 20:00 自动生成') +
+      weeklyOverviewCard() +
+      projectSummaryCard() +
+      weeklyHistoryCard() +
+      syncCard() +
+      cloudCard() +
+      '</div>';
+  }
+
+  function renderWorkBoard() {
+    var projs = S.projects.filter(function (p) { return !p.done; });
+    var nodes = S.timeline.filter(function (t) { return t.module === 'exam'; })
+      .sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; });
+
+    var examList = nodes.length ? nodes.map(function (t) {
+      var d = t.date ? tlDays(t) : null;
+      return '<div class="duerow"><span class="tag">' + esc(t.date || '待定') + '</span>' +
+        '<span>' + esc(t.title) + '</span>' +
+        (d !== null && d >= 0 ? '<span class="m2">' + d + ' 天后</span>' : '') + '</div>';
+    }).join('') : '<p class="empty">节点待补充</p>';
+
+    return '<div class="page">' +
+      phead('工作', '临床 · 科研 · 备考 · 教学 · 国际医疗') +
+
+      pushSection('radar', '📡 每日文献雷达', '每日 3 篇 ｜ AI教学 → 心衰临床 → 机器学习', '',
+        liveSection('radar')) +
+
+      pushSection('study', '🫀 心内科每日学习', '每日 1 条 ｜ 指南要点 · 临床易错 · 副高考点',
+        '<div id="studyFavs">' + studyFavsHtml() + '</div>') +
+
+      pushSection('clinical', '1 · 临床 · 每日进展', 'PubMed 近 7 天 ｜ 五方向全覆盖', '',
+        liveSection('clinical')) +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>2 · 科研 · 论文进度</h2><span class="aside">' + projs.length + ' 个课题</span></div>' +
+        (projs.length ? projs.map(roProject).join('') : '<p class="empty">暂无课题</p>') +
+        '<div class="pacts" style="margin-top:10px"><button class="btn-ghost" data-act="go-research">查看文献拆解</button></div>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>3 · 副高考试 · 2027.7</h2><span class="aside">距考试 ' + countdown() + ' 天</span></div>' +
+        '<div class="cdwrap" style="margin-bottom:12px">' +
+          '<div class="cdnum">' + countdown() + '</div>' +
+          '<div><div class="cdlabel">天后 · 浙江省卫生高级专业实践能力考试</div>' +
+          '<div class="m2">预计 2027 年 7 月初，最终以官方公告为准</div></div>' +
+        '</div>' + examList +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>4 · 教学 · 质量台账</h2></div>' +
+        '<p class="pnext">每月 7 号：完成上月质量台账填报。</p>' +
+        '<p class="pnext">每月 15 号：自查台账完整性，补齐缺项。</p>' +
+        '<p class="m2">教学秘书相关事项统一在二期的时间线中管理。</p>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>5 · 国际医疗 · 兼职</h2></div>' +
+        '<p class="pnext">每周一：确认本周国际医疗门诊与会诊排班。</p>' +
+        '<p class="m2">有临时事项时，二期可在时间线中单独记录。</p>' +
+      '</section>' +
+
+      pushSection('patient', '🩺 患者科普 ｜ 每日选题库', '每日 2 个选题 ｜ 高血压 · 降脂优先',
+        '<div id="patientSummary">' + patientSummaryHtml() + '</div>') +
+      '</div>';
+  }
+
+  /* ---------------- 页面：金融 ---------------- */
+
+  function finQuote(q) {
+    var cls = q.pct > 0 ? 'up' : q.pct < 0 ? 'down' : 'flat';
+    return '<div class="q"><div class="qn">' + esc(q.label) + '</div>' +
+      '<div class="qp ' + cls + '">' + q.price.toFixed(2) + '</div>' +
+      '<div class="qc ' + cls + '">' + (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%</div></div>';
+  }
+
+  function renderFin() {
+    var f = S.fin;
+    var dk = finView || keyOf(new Date());
+    var e = f.entries[dk] || {};
+
+    var idx = f.quotes.filter(function (q) { return q.kind === 'index'; });
+    var stk = f.quotes.filter(function (q) { return q.kind === 'stock'; });
+
+    var news = f.news.length ? f.news.map(function (n) {
+      return '<div class="news-item"><div class="pmeta"><span class="m2">' + esc(n.time || '') + (n.media ? ' · ' + esc(n.media) : '') + '</span></div>' +
+        '<div class="news-t">' + esc(n.title) + '</div>' +
+        (n.url ? '<div class="pacts"><a class="linkbtn" href="' + esc(n.url) + '" target="_blank" rel="noopener">原文 ↗</a></div>' : '') +
+      '</div>';
+    }).join('') : '<p class="empty">点「抓取最新」自动获取财经要闻</p>';
+
+    var watch = f.watch.length ? f.watch.map(function (w) {
+      return '<span class="tag">' + esc(w.name || w.code) +
+        '<button class="del" data-act="watch-del" data-code="' + esc(w.code) + '">×</button></span>';
+    }).join('') : '<span class="empty">还没有关注个股</span>';
+
+    var histKeys = Object.keys(f.entries).sort().reverse().slice(0, 7);
+    var hist = histKeys.length ? histKeys.map(function (d) {
+      var it = f.entries[d];
+      return '<div class="hist" data-act="fin-open" data-date="' + d + '">' +
+        '<span>' + (it.star ? '★ ' : '') + esc(d) + '</span>' +
+        '<span class="m2">' + esc((it.points || '').slice(0, 30)) + '</span></div>';
+    }).join('') : '<p class="empty">还没有历史日报</p>';
+
+    return '<div class="page">' +
+      (finView ? '<button class="linkbtn back" data-act="fin-today">← 回到今天</button>' : '') +
+      phead('金融日报', dk + (f.fetchedAt ? ' · 行情 ' + esc(f.fetchedAt) : '')) +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>今日市场</h2>' +
+          '<button class="linkbtn" data-act="fin-fetch">抓取最新</button></div>' +
+        '<div class="msg" id="finMsg"></div>' +
+        (idx.length ? '<div class="qgrid">' + idx.map(finQuote).join('') + '</div>' : '<p class="empty">点「抓取最新」获取指数行情</p>') +
+        (stk.length ? '<div class="qgrid" style="margin-top:8px">' + stk.map(finQuote).join('') + '</div>' : '') +
+        '<div class="chead" style="margin-top:14px"><h2>关注个股</h2></div>' +
+        '<div class="srcline">' + watch + '</div>' +
+        '<form class="addrow" data-act="watch-add"><input type="text" name="code" placeholder="股票代码，如 600276" autocomplete="off"><button class="btn-ghost" type="submit">加入</button></form>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>市场要点</h2><span class="aside">自动生成，可改</span></div>' +
+        '<textarea rows="3" data-field="fin-points" placeholder="抓取后自动生成…">' + esc(e.points || '') + '</textarea>' +
+        '<div class="chead" style="margin-top:12px"><h2>风险提示</h2></div>' +
+        '<textarea rows="2" data-field="fin-risks" placeholder="抓取后自动生成…">' + esc(e.risks || '') + '</textarea>' +
+        '<div class="chead" style="margin-top:12px"><h2>个人研判</h2></div>' +
+        '<textarea rows="3" data-field="fin-view" placeholder="今天你的判断和计划…">' + esc(e.view || '') + '</textarea>' +
+        '<div class="pacts" style="margin-top:12px">' +
+          '<button class="btn-primary" data-act="fin-save">保存今日日报</button>' +
+          '<button class="linkbtn" data-act="fin-star">' + (e.star ? '★ 已高亮' : '☆ 高亮此条') + '</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>财经要闻</h2><span class="aside">东方财富 · 自动</span></div>' +
+        news +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>历史日报</h2></div>' +
+        hist +
+      '</section>' +
+      '</div>';
+  }
+
+
+  function tagText(root, name) {
+    var n = root.getElementsByTagName(name)[0];
+    return n ? (n.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function autoDecompose(abs) {
+    var re = /(BACKGROUND|OBJECTIVES?|AIMS?|PURPOSE|METHODS?|DESIGN|RESULTS?|FINDINGS?|CONCLUSIONS?)\s*[:：]/gi;
+    var parts = [];
+    var m, last = null, lastIdx = 0;
+
+    while ((m = re.exec(abs)) !== null) {
+      if (last) parts.push({ key: last.toUpperCase(), text: abs.slice(lastIdx, m.index).trim() });
+      last = m[1];
+      lastIdx = re.lastIndex;
+    }
+    if (last) parts.push({ key: last.toUpperCase(), text: abs.slice(lastIdx).trim() });
+
+    var q = '', me = '', c = '', co = '', seq = [];
+
+    parts.forEach(function (p) {
+      var k = p.key;
+      if (k === 'BACKGROUND') seq.push('背景');
+      else if (k.indexOf('OBJECTIVE') === 0 || k.indexOf('AIM') === 0 || k === 'PURPOSE') { q = p.text; seq.push('目的'); }
+      else if (k.indexOf('METHOD') === 0 || k === 'DESIGN') { me = p.text; seq.push('方法'); }
+      else if (k.indexOf('RESULT') === 0 || k.indexOf('FINDING') === 0) { c = p.text; seq.push('结果'); }
+      else if (k.indexOf('CONCLUSION') === 0) { co = p.text; seq.push('结论'); }
+    });
+
+    if (!seq.length) {
+      var sents = abs.split(/\.\s+/).filter(Boolean);
+      q = sents[0] || '';
+      c = sents.filter(function (s) { return /\d/.test(s); })[0] || sents[2] || '';
+      co = sents[sents.length - 1] || '';
+      seq = ['未结构化摘要'];
+    }
+
+    var w = '段落骨架：' + seq.join(' → ');
+    if (c) w += '\n结果句写法：' + c.slice(0, 110);
+    if (co) w += '\n结论句写法：' + co.slice(0, 110);
+
+    return { q: q.slice(0, 320), m: me.slice(0, 320), c: (c || co).slice(0, 420), w: w, t: '' };
+  }
+
+  function fetchPapers() {
+    var term = (S.report.term || '').trim();
+    var box = document.getElementById('fetchMsg');
+    if (!term) { if (box) box.textContent = '先填一个检索词'; return; }
+    if (box) box.textContent = '正在向 PubMed 请求…';
+
+    var es = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&sort=pub_date&retmax=6&retmode=json&term=' + encodeURIComponent(term);
+
+    fetch(es)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ids = (j.esearchresult && j.esearchresult.idlist) || [];
+        if (!ids.length) throw new Error('没有检索到结果，换个检索词试试');
+        var ef = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=' + ids.join(',');
+        return fetch(ef).then(function (r) { return r.text(); });
+      })
+      .then(function (xml) {
+        var doc = new DOMParser().parseFromString(xml, 'text/xml');
+        var arts = doc.getElementsByTagName('PubmedArticle');
+        var added = 0;
+
+        for (var i = 0; i < arts.length; i++) {
+          var a = arts[i];
+          var pmid = tagText(a, 'PMID');
+          if (!pmid) continue;
+          var dup = S.report.papers.some(function (p) { return p.pmid === pmid; });
+          if (dup) continue;
+
+          var jn = a.getElementsByTagName('Journal')[0];
+          var pd = a.getElementsByTagName('PubDate')[0];
+          var absNodes = a.getElementsByTagName('AbstractText');
+          var abs = '';
+          for (var k = 0; k < absNodes.length; k++) {
+            var lab = absNodes[k].getAttribute('Label');
+            abs += (lab ? lab + '：' : '') + (absNodes[k].textContent || '').trim() + ' ';
+          }
+
+          var plain = abs.replace(/\s+/g, ' ').trim();
+          S.report.papers.push({
+            id: uid(),
+            pmid: pmid,
+            title: tagText(a, 'ArticleTitle'),
+            journal: jn ? tagText(jn, 'Title') : '',
+            date: pd ? [tagText(pd, 'Year'), tagText(pd, 'Month')].filter(Boolean).join(' ') : '',
+            abstract: plain,
+            note: autoDecompose(plain)
+          });
+          added++;
+        }
+
+        S.report.fetchedAt = keyOf(new Date());
+        save();
+        render();
+        var msg = document.getElementById('fetchMsg');
+        if (msg) msg.textContent = added ? '已新增 ' + added + ' 篇，重复的自动跳过' : '没有新论文，列表里都已经有了';
+      })
+      .catch(function (err) {
+        var msg2 = document.getElementById('fetchMsg');
+        if (msg2) msg2.textContent = '拉取失败：' + err.message + '（可能是网络问题，也可手动记录论文）';
+      });
+  }
+
+  function addTopJournals() {
+    if (S.report.term.indexOf('Circulation[ta]') >= 0) return;
+    var filter = '(Circulation[ta] OR Eur Heart J[ta] OR J Am Coll Cardiol[ta] OR JAMA Cardiol[ta] OR Circ Heart Fail[ta] OR Eur J Heart Fail[ta] OR Lancet[ta] OR N Engl J Med[ta])';
+    var base = (S.report.term || '').trim();
+    S.report.term = base ? '(' + base + ') AND ' + filter : filter;
+    save();
+    render();
+  }
+
+  /* ---------------- 金融：抓取与保存 ---------------- */
+
+  function autoFinText(qs) {
+    var tk = todayKey();
+    var fe = S.fin.entries[tk] || {};
+    var parts = qs.map(function (q) {
+      return q.label + ' ' + q.price.toFixed(2) + '（' + (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%）';
+    });
+    var up = qs.filter(function (q) { return q.pct > 0; }).length;
+
+    fe.points = '【' + tk + '】' + parts.join('，') + '。' +
+      (up >= Math.ceil(qs.length / 2) ? '多数上涨，情绪偏暖。' : '多数下跌，注意防守。');
+
+    var risks = [];
+    qs.forEach(function (q) {
+      if (q.pct <= -1.5) risks.push(q.label + ' 跌 ' + q.pct.toFixed(1) + '%，留意情绪扩散');
+      if (q.pct >= 2.5) risks.push(q.label + ' 涨 ' + q.pct.toFixed(1) + '%，防追高');
+    });
+    fe.risks = risks.length ? risks.join('；') + '。' : '波动不大，关注政策与量能变化。';
+
+    S.fin.entries[tk] = fe;
+  }
+
+  function fetchFinNews(failNote) {
+    var url = 'https://np-listapi.eastmoney.com/comm/web/getNewsByColumns?client=web&biz=web_news_col&column=350&order=1&needInteractData=0&page_index=1&page_size=8&fields=code,showTime,title,mediaName,uniqueUrl&req_trace=' + Date.now();
+
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var list = (j.data && j.data.list) || [];
+        if (list.length) {
+          S.fin.news = list.map(function (n) {
+            return {
+              id: n.code,
+              title: n.title,
+              time: (n.showTime || '').slice(5, 16),
+              media: n.mediaName || '',
+              url: n.uniqueUrl || ''
+            };
+          });
+        }
+        save();
+        render();
+        var m = document.getElementById('finMsg');
+        if (m) m.textContent = (failNote ? failNote + '；' : '') + S.fin.quotes.length + ' 条行情 · ' + S.fin.news.length + ' 条要闻';
+      })
+      .catch(function () {
+        save();
+        render();
+        var m2 = document.getElementById('finMsg');
+        if (m2) m2.textContent = (failNote ? failNote + '；' : '') + '要闻抓取失败';
+      });
+  }
+
+  function fetchFin() {
+    var msg = document.getElementById('finMsg');
+    if (msg) msg.textContent = '正在抓取行情…';
+
+    var codes = INDEXES.map(function (i) { return i.code; })
+      .concat(S.fin.watch.map(function (w) { return w.code; }));
+
+    loadTencent(codes, function (err) {
+      var got = [];
+      if (!err) {
+        INDEXES.forEach(function (ix) {
+          var q = parseTencent(ix.code);
+          if (q) got.push({ code: q.code, label: ix.label, price: q.price, pct: q.pct, kind: 'index' });
+        });
+        S.fin.watch.forEach(function (w) {
+          var q = parseTencent(w.code);
+          if (!q) return;
+          if (!w.name) w.name = q.name;
+          got.push({ code: q.code, label: q.name, price: q.price, pct: q.pct, kind: 'stock' });
+        });
+      }
+
+      if (got.length) {
+        S.fin.quotes = got;
+        var n = new Date();
+        S.fin.fetchedAt = pad(n.getHours()) + ':' + pad(n.getMinutes());
+        autoFinText(got);
+      }
+
+      fetchFinNews(err && !got.length ? err.message : '');
+    });
+  }
+
+  function saveFinDay() {
+    var dk = finView || todayKey();
+    var fe = S.fin.entries[dk] || {};
+    fe.saved = true;
+    S.fin.entries[dk] = fe;
+    save();
+    render();
+    var m = document.getElementById('finMsg');
+    if (m) m.textContent = '已保存 ' + dk + ' 的日报';
+  }
+
+  /* ---------------- 页面：工作 ---------------- */
+
+  function renderWork() {
+    var k = todayKey();
+    var dv = ensureDay(k);
+    var workTodos = dv.todos.filter(function (t) { return t.cat === '工作'; });
+    var cd = countdown();
+    var mileDone = S.examMiles.filter(function (m) { return m.done; }).length;
+    var pct = S.examMiles.length ? Math.round(mileDone / S.examMiles.length * 100) : 0;
+
+    var active = S.projects.filter(function (p) { return !p.done; }).length;
+    var starNum = S.projects.filter(function (p) { return p.starred && !p.done; }).length;
+
+    var miles = S.examMiles.length
+      ? '<ul class="todo">' + S.examMiles.map(function (m) {
+          return '<li class="' + (m.done ? 'done' : '') + '">' +
+            '<button class="ck" data-act="mile-toggle" data-id="' + m.id + '">' + (m.done ? '✓' : '') + '</button>' +
+            '<span class="txt">' + esc(m.text) + '</span>' +
+            '<button class="del" data-act="mile-del" data-id="' + m.id + '">×</button></li>';
+        }).join('') + '</ul>'
+      : '<p class="empty">加上你的备考节点，比如「看完心电生理」</p>';
+
+    return '<div class="page">' +
+      phead('工作', '临床 · 科研 · 考试 · 国际医疗 · 教学') +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>临床 · 今日进展</h2><span class="aside">同步到「今天」</span></div>' +
+        '<textarea rows="3" data-field="push" data-key="clinical" placeholder="今天看到的一条心内科进展：指南更新 / 研究结论 / 病例要点…">' + esc(dv.push.clinical || '') + '</textarea>' +
+      '</section>' +
+
+      '<section class="card" data-act="go-research">' +
+        '<div class="chead"><h2>科研 · 论文进度</h2><span class="badge plain">' + active + ' 个在写</span></div>' +
+        '<p class="empty">' + (starNum ? starNum + ' 个重点 · ' : '') + '去「科研」页管理版本、段落、截止与修改意见</p>' +
+        '<div class="pacts"><button class="btn-ghost" data-act="go-research">进入科研</button></div>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>副高考试</h2><span class="badge">' + cd + ' 天</span></div>' +
+        '<div class="kv"><span class="num">' + cd + '</span><span class="unit">天 · 目标 ' + S.settings.examDate + '</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="chead" style="margin-top:6px"><span class="aside">备考节点 ' + mileDone + '/' + S.examMiles.length + '</span></div>' +
+        miles +
+        '<form class="addrow" data-act="mile-add"><input type="text" name="text" placeholder="新增备考节点…" autocomplete="off"><button class="btn-primary" type="submit">添加</button></form>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>国际医疗 · 兼职</h2></div>' +
+        (S.intl.length
+          ? '<ul class="todo">' + S.intl.map(function (t) {
+              return '<li class="' + (t.done ? 'done' : '') + '">' +
+                '<button class="ck" data-act="intl-toggle" data-id="' + t.id + '">' + (t.done ? '✓' : '') + '</button>' +
+                '<span class="txt">' + esc(t.text) + '</span>' +
+                '<button class="del" data-act="intl-del" data-id="' + t.id + '">×</button></li>';
+            }).join('') + '</ul>'
+          : '<p class="empty">暂无国际医疗事务</p>') +
+        '<form class="addrow" data-act="intl-add"><input type="text" name="text" placeholder="出诊、会诊、翻译、对接…" autocomplete="off"><button class="btn-primary" type="submit">添加</button></form>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>教学秘书</h2></div>' +
+        (S.teach.length
+          ? '<ul class="todo">' + S.teach.map(function (t) {
+              return '<li class="' + (t.done ? 'done' : '') + '">' +
+                '<button class="ck" data-act="teach-toggle" data-id="' + t.id + '">' + (t.done ? '✓' : '') + '</button>' +
+                '<span class="txt">' + esc(t.text) + '</span>' +
+                '<button class="del" data-act="teach-del" data-id="' + t.id + '">×</button></li>';
+            }).join('') + '</ul>'
+          : '<p class="empty">暂无教学事务</p>') +
+        '<form class="addrow" data-act="teach-add"><input type="text" name="text" placeholder="带教、排课、考核…" autocomplete="off"><button class="btn-primary" type="submit">添加</button></form>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>今日工作待办</h2></div>' +
+        todoList(workTodos, false) +
+        addForm('工作', '加一件工作上的事…') +
+      '</section>' +
+
+      '</div>';
+  }
+
+  /* ---------------- 页面：生活 ---------------- */
+
+  /* ---------------- 饮食清单 / 费用清单 ---------------- */
+
+  var MEAL_SLOTS = [['breakfast', '早餐'], ['lunch', '午餐'], ['dinner', '晚餐'], ['snack', '加餐']];
+  var mealDate = todayKey();
+
+  function mealList(dk) {
+    S.meals = S.meals || {};
+    return S.meals[dk] || [];
+  }
+
+  function mealSum(dk) {
+    return mealList(dk).reduce(function (n, m) {
+      var p = Number(m.price);
+      return n + (isFinite(p) && p > 0 ? p : 0);
+    }, 0);
+  }
+
+  function yuan(n) {
+    return '¥' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
+  }
+
+  function mealTrend(days) {
+    var out = [];
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var k = keyOf(d);
+      out.push({ k: k, v: mealSum(k) });
+    }
+    return out;
+  }
+
+  function monthMealSum(mk) {
+    var n = 0;
+    Object.keys(S.meals || {}).forEach(function (k) {
+      if (k.slice(0, 7) === mk) n += mealSum(k);
+    });
+    return n;
+  }
+
+  function renderMealsCard() {
+    var dk = mealDate;
+    var trend = mealTrend(7);
+    var max = Math.max.apply(null, trend.map(function (t) { return t.v; }).concat([1]));
+
+    var rows = MEAL_SLOTS.map(function (s) {
+      var items = mealList(dk).filter(function (m) { return m.slot === s[0]; });
+      var sub = items.reduce(function (n, m) { return n + (Number(m.price) || 0); }, 0);
+      return '<div class="mealgrp"><div class="livelbl">' + s[1] + (items.length ? ' · ' + yuan(sub) : '') + '</div>' +
+        (items.length ? items.map(function (m) {
+          return '<div class="mealrow">' +
+            '<input class="rt" data-field="meal-text" data-id="' + m.id + '" value="' + esc(m.text) + '" placeholder="内容">' +
+            '<input class="rt mini-price" type="number" step="0.01" min="0" data-field="meal-price" data-id="' + m.id + '" value="' + (m.price == null ? '' : m.price) + '" placeholder="价格">' +
+            '<input class="rt" data-field="meal-tags" data-id="' + m.id + '" value="' + esc((m.tags || []).join('/')) + '" placeholder="低盐/低脂">' +
+            '<input class="rt" data-field="meal-feel" data-id="' + m.id + '" value="' + esc(m.feel || '') + '" placeholder="身体感受">' +
+            '<button class="del" data-act="meal-del" data-id="' + m.id + '">×</button>' +
+          '</div>';
+        }).join('') : '<p class="empty">未记录</p>') +
+      '</div>';
+    }).join('');
+
+    var bars = trend.map(function (t) {
+      var h = Math.round(t.v / max * 56) + 4;
+      return '<div class="barcol"><div class="bar" style="height:' + h + 'px"></div>' +
+        '<div class="barlbl">' + t.k.slice(5).replace('-', '/') + '</div></div>';
+    }).join('');
+
+    return '<section class="card" id="mealsCard">' +
+      '<div class="chead"><h2>6 · 🍽️ 饮食清单</h2><span class="aside">当日合计 ' + yuan(mealSum(dk)) + '</span></div>' +
+      '<div class="addrow" style="margin-bottom:10px">' +
+        '<input class="mini-date" type="date" data-field="meal-date" value="' + esc(dk) + '">' +
+        '<span class="hint" style="margin:0">价格留空不计入统计</span>' +
+      '</div>' +
+      rows +
+      '<form class="addrow" data-act="meal-add">' +
+        '<select name="slot" class="mini-sel">' + MEAL_SLOTS.map(function (s) {
+          return '<option value="' + s[0] + '">' + s[1] + '</option>';
+        }).join('') + '</select>' +
+        '<input type="text" name="text" placeholder="内容" autocomplete="off">' +
+        '<input type="number" name="price" step="0.01" min="0" placeholder="价格" style="max-width:80px">' +
+        '<input type="text" name="tags" placeholder="标签" style="max-width:80px">' +
+        '<input type="text" name="feel" placeholder="感受" style="max-width:80px">' +
+        '<button class="btn-primary" type="submit">添加</button>' +
+      '</form>' +
+      '<div class="livelbl" style="margin-top:14px">最近 7 天餐饮花费</div>' +
+      '<div class="bars">' + bars + '</div>' +
+      '</section>';
+  }
+
+  function costCats() {
+    var base = ['交通'];
+    (S.costs || []).forEach(function (c) {
+      if (c.cat && base.indexOf(c.cat) < 0) base.push(c.cat);
+    });
+    return base;
+  }
+
+  function renderCostsCard() {
+    var today = todayKey();
+    var mk = today.slice(0, 7);
+    var byCat = {};
+    (S.costs || []).forEach(function (c) {
+      if ((c.date || '').slice(0, 7) !== mk) return;
+      byCat[c.cat] = (byCat[c.cat] || 0) + (Number(c.amount) || 0);
+    });
+    var mealM = monthMealSum(mk);
+    var mealT = mealSum(today);
+
+    var lines = '<div class="sumrow"><span>餐饮 · 本月<span class="sm">今日 ' + yuan(mealT) + ' ｜ 取自饮食清单</span></span>' +
+        '<span class="sv">' + yuan(mealM) + '</span></div>' +
+      Object.keys(byCat).map(function (cat) {
+        return '<div class="sumrow"><span>' + esc(cat) + ' · 本月</span><span class="sv">' + yuan(byCat[cat]) + '</span></div>';
+      }).join('') +
+      '<div class="sumrow"><span>本月合计</span><span class="sv">' +
+        yuan(mealM + Object.keys(byCat).reduce(function (n, c) { return n + byCat[c]; }, 0)) + '</span></div>';
+
+    var detail = (S.costs || []).filter(function (c) { return (c.date || '').slice(0, 7) === mk; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; })
+      .map(function (c) {
+        return '<li><span class="txt">' + esc((c.date || '').slice(5)) + ' · ' + esc(c.cat) +
+          (c.note ? ' · ' + esc(c.note) : '') + '</span>' +
+          '<span class="cat">' + yuan(c.amount) + '</span>' +
+          '<button class="del" data-act="cost-del" data-id="' + c.id + '">×</button></li>';
+      }).join('');
+
+    return '<section class="card">' +
+      '<div class="chead"><h2>7 · 💰 费用清单</h2><span class="aside">只做大类汇总</span></div>' +
+      lines +
+      '<form class="addrow" data-act="cost-add">' +
+        '<select name="cat" class="mini-sel">' + costCats().map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join('') + '</select>' +
+        '<input type="text" name="newcat" placeholder="新类目（可选）" style="max-width:120px">' +
+        '<input type="number" name="amount" step="0.01" min="0" placeholder="金额" style="max-width:88px">' +
+        '<input type="text" name="note" placeholder="备注" style="max-width:100px">' +
+        '<button class="btn-primary" type="submit">记一笔</button>' +
+      '</form>' +
+      (detail ? '<ul class="todo" style="margin-top:10px">' + detail + '</ul>'
+        : '<p class="empty">本月暂无手动记录</p>') +
+      '</section>';
+  }
+
+  function renderLife() {
+    var k = todayKey();
+    var dv = ensureDay(k);
+
+    return '<div class="page">' +
+      phead('生活', '英语 · 资讯 · 自我照料') +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>1 · 英语 · 每日打卡</h2><span class="aside">心内术语 5 个 + 短语 3 个</span></div>' +
+        checkChip('english') +
+      '</section>' +
+      pushSection('english', '今日素材', '每天自动换题') +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>2 · 新闻 · 每日资讯</h2><span class="aside">每日 07:30</span></div>' +
+      '</section>' +
+      pushSection('toutiao', '国内外资讯', '国内 + 国际') +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>3 · 医药投资向金融简讯</h2><span class="aside">每日 07:30</span></div>' +
+        '<p class="m2">仅行业资讯摘要，不构成任何投资建议。</p>' +
+      '</section>' +
+      pushSection('finance', '医药与器械动态', '每日 07:30 自动生成') +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>4 · 运动、美容护理</h2><span class="aside">每日常驻</span></div>' +
+        '<p class="pnext">运动：每周至少一次中等强度有氧，别堆到周末补。</p>' +
+        '<p class="pnext">美容：每周一次基础护理，日常防晒不要省。</p>' +
+        checkChip('exercise') + checkChip('beauty') +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="chead"><h2>5 · 早睡、健康饮食</h2><span class="aside">每日常驻</span></div>' +
+        '<p class="pnext">早睡：22:30 放下手机上床，保证充足睡眠。</p>' +
+        '<p class="pnext">健康饮食：三餐规律，少盐少油炸，每天一份蔬果。</p>' +
+        checkChip('sleep') + checkChip('diet') +
+      '</section>' +
+
+      renderMealsCard() +
+      renderCostsCard() +
+      '</div>';
+  }
+
+  /* ---------------- 页面：家庭 ---------------- */
+
+  function renderFamily() {
+    var wk = keyOf(weekStart());
+    var sum = S.family.weekly[wk] || '';
+
+    function who(title, listKey, ph) {
+      var list = S.family[listKey];
+      return '<section class="card">' +
+        '<div class="chead"><h2>' + title + '</h2></div>' +
+        (list.length
+          ? '<ul class="todo">' + list.map(function (it) {
+              return '<li class="' + (it.done ? 'done' : '') + '">' +
+                '<button class="ck" data-act="fam-toggle" data-list="' + listKey + '" data-id="' + it.id + '">' + (it.done ? '✓' : '') + '</button>' +
+                '<span class="txt">' + esc(it.text) + '</span>' +
+                '<button class="del" data-act="fam-del" data-list="' + listKey + '" data-id="' + it.id + '">×</button></li>';
+            }).join('') + '</ul>'
+          : '<p class="empty">暂无记录</p>') +
+        '<form class="addrow" data-act="fam-add" data-list="' + listKey + '"><input type="text" name="text" placeholder="' + ph + '" autocomplete="off"><button class="btn-primary" type="submit">添加</button></form>' +
+        '</section>';
+    }
+
+    return '<div class="page">' +
+      phead('家庭', '甲甲 · 妈妈 · 每周总结') +
+      who('甲甲 · 学习', 'jiajia', '作业、考试、习惯…') +
+      who('妈妈 · 健康', 'mama', '用药、复查、饮食…') +
+      '<section class="card">' +
+        '<div class="chead"><h2>本周总结</h2><span class="aside">' + wk + ' 起</span></div>' +
+        '<textarea rows="5" data-field="weekly" placeholder="这周家里发生了什么，下周要注意什么…">' + esc(sum) + '</textarea>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>本周家庭待办</h2></div>' +
+        todoList(ensureDay(todayKey()).todos.filter(function (t) { return t.cat === '家庭'; }), false) +
+        addForm('家庭', '加一件家里的事…') +
+      '</section>' +
+      '</div>';
+  }
+
+  /* ---------------- 页面：设置 ---------------- */
+
+  function renderSettings() {
+    return '<div class="page">' +
+      phead('设置', '考试日期 · 数据备份') +
+      '<section class="card">' +
+        '<div class="chead"><h2>副高考试日期</h2></div>' +
+        '<input type="date" data-field="examDate" value="' + esc(S.settings.examDate) + '">' +
+        '<p class="hint">首页与工作页的倒计时都按这个日期计算</p>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>数据备份</h2></div>' +
+        '<p class="hint" style="margin:0 0 10px">数据只存在这台设备的浏览器里。换手机或换电脑时，先导出、再在新设备导入。</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn-ghost" data-act="export">导出 JSON</button>' +
+          '<button class="btn-ghost" data-act="import">导入 JSON</button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="chead"><h2>清空数据</h2></div>' +
+        '<p class="hint" style="margin:0 0 10px">会删除全部待办、打卡、论文等记录，无法恢复。</p>' +
+        '<button class="btn-ghost btn-danger" data-act="reset">清空全部数据</button>' +
+      '</section>' +
+      '</div>';
+  }
+
+  /* ---------------- 主渲染 ---------------- */
+
+  var main = document.getElementById('main');
+  var nav = document.getElementById('nav');
+  var tabbar = document.getElementById('tabbar');
+
+  function renderNav() {
+    nav.innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t.id + '" class="' + (view === t.id ? 'on' : '') + '"><span class="dot"></span>' + t.name + '</button>';
+    }).join('');
+    tabbar.innerHTML = TABS.map(function (t) {
+      return '<button data-tab="' + t.id + '" class="' + (view === t.id ? 'on' : '') + '"><span class="ic">' + t.ic + '</span>' + t.name + '</button>';
+    }).join('');
+  }
+
+  function render() {
+    renderNav();
+    document.getElementById('sideDate').textContent = fmtDate(new Date());
+    if (view === 'home') main.innerHTML = renderHomeBoard();
+    else if (view === 'work') main.innerHTML = renderWorkBoard();
+    else if (view === 'research') main.innerHTML = renderResearch();
+    else if (view === 'project') main.innerHTML = renderProject();
+    else if (view === 'fin') main.innerHTML = renderFin();
+    else if (view === 'life') main.innerHTML = renderLife();
+    else if (view === 'family') main.innerHTML = renderFamily();
+    else if (view === 'review') main.innerHTML = renderReview();
+    else if (view === 'plans') main.innerHTML = renderPlans();
+    else main.innerHTML = renderSettings();
+  }
+
+  function go(tab) {
+    view = tab;
+    window.scrollTo(0, 0);
+    render();
+  }
+
+  /* ---------------- 事件 ---------------- */
+
+  document.addEventListener('click', function (e) {
+    var tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) { go(tabBtn.dataset.tab); return; }
+
+    var el = e.target.closest('[data-act]');
+    if (!el || el.tagName === 'FORM') return;
+    var act = el.dataset.act;
+    var id = el.dataset.id;
+    var k = todayKey();
+    var dv = ensureDay(k);
+
+    if (act === 'bind-pick') {
+      var pid = el.dataset.pid, bpm = el.dataset.pmid;
+      var proj = S.projects.filter(function (x) { return x.id === pid; })[0];
+      var meta = RADAR_META[bpm] || {};
+      if (proj) {
+        proj.refs.push({
+          id: uid(),
+          text: meta.title || ('PMID ' + bpm),
+          textEn: '',
+          url: meta.url || ('https://pubmed.ncbi.nlm.nih.gov/' + bpm + '/')
+        });
+      }
+      S.radar[bpm] = 'bind';
+      S.radarAt = S.radarAt || {};
+      S.radarAt[bpm] = todayKey();
+      save();
+      var rbox = document.querySelector('.rtags[data-pmid="' + bpm + '"]');
+      if (rbox) rbox.innerHTML = radarTags(bpm);
+      var md = document.querySelector('.modal');
+      if (md && md.parentNode) md.parentNode.removeChild(md);
+      return;
+    }
+    if (act === 'radar-tag') {
+      var rp = el.dataset.pmid, rt = el.dataset.tag;
+      if (rt === 'bind') { openBindPicker(rp); return; }
+      S.radar[rp] = S.radar[rp] === rt ? '' : rt;
+      S.radarAt = S.radarAt || {};
+      if (S.radar[rp]) S.radarAt[rp] = todayKey();
+      save();
+      var box = el.parentNode;
+      if (box) box.innerHTML = radarTags(rp);
+      return;
+    }
+    if (act === 'cloud-now') {
+      var cuEl = document.querySelector('[data-field="cloud-url"]');
+      var ckEl = document.querySelector('[data-field="cloud-key"]');
+      if (cuEl) cloudCfg().url = cuEl.value.trim();
+      if (ckEl) cloudCfg().key = ckEl.value.trim();
+      localStorage.setItem(KEY, JSON.stringify(S));
+      cloudSync(false);
+      return;
+    }
+    if (act === 'sync-now') {
+      var uEl = document.querySelector('[data-field="sync-url"]');
+      var tEl = document.querySelector('[data-field="sync-token"]');
+      if (uEl) syncCfg().url = uEl.value.trim();
+      if (tEl) syncCfg().token = tEl.value.trim();
+      localStorage.setItem(KEY, JSON.stringify(S));
+      syncNow(false);
+      return;
+    }
+    if (act === 'live-fetch') {
+      liveLoad(el.dataset.kind);
+      return;
+    }
+    if (act === 'wk-gen') {
+      var wsw = weekStart();
+      S.weekly[keyOf(wsw)] = makeWeekly(wsw);
+      save();
+      render();
+      return;
+    }
+    if (act === 'patient-tag') {
+      var pk = el.dataset.pk, ptg = el.dataset.tag;
+      S.patient = S.patient || {};
+      var prec = S.patient[pk] || {};
+      prec.tag = prec.tag === ptg ? '' : ptg;
+      prec.title = el.dataset.ptitle || prec.title || '';
+      prec.date = String(pk).slice(0, 10);
+      S.patient[pk] = prec;
+      save();
+      if (el.parentNode) el.parentNode.innerHTML = patientTags(pk, prec.title);
+      refreshPatientSummary();
+      return;
+    }
+    if (act === 'patient-unfav') {
+      var upk = el.dataset.pk;
+      if (S.patient && S.patient[upk]) {
+        S.patient[upk].tag = '';
+        save();
+      }
+      refreshPatientSummary();
+      var upbox = document.querySelector('.rtags[data-pk="' + upk + '"]');
+      if (upbox) upbox.innerHTML = patientTags(upk, (S.patient[upk] || {}).title || '');
+      return;
+    }
+    if (act === 'study-tag') {
+      var sk = el.dataset.sk, stg = el.dataset.tag;
+      S.study = S.study || {};
+      var rec = S.study[sk] || {};
+      rec.tag = rec.tag === stg ? '' : stg;
+      rec.title = el.dataset.stitle || rec.title || '';
+      rec.date = sk;
+      S.study[sk] = rec;
+      save();
+      var sbox = el.parentNode;
+      if (sbox) sbox.innerHTML = studyTags(sk, rec.title);
+      refreshStudyFavs();
+      return;
+    }
+    if (act === 'study-unfav') {
+      var uk = el.dataset.sk;
+      if (S.study && S.study[uk]) {
+        S.study[uk].tag = '';
+        save();
+      }
+      refreshStudyFavs();
+      var ub = document.querySelector('.rtags[data-sk="' + uk + '"]');
+      if (ub) ub.innerHTML = studyTags(uk, (S.study[uk] || {}).title || '');
+      return;
+    }
+    if (act === 'todo-toggle') {
+      dv.todos.forEach(function (t) { if (t.id === id) t.done = !t.done; });
+    } else if (act === 'todo-del') {
+      dv.todos = dv.todos.filter(function (t) { return t.id !== id; });
+    } else if (act === 'check') {
+      dv.checkins[id] = !dv.checkins[id];
+    } else if (act === 'rmode') {
+      rMode = el.dataset.mode;
+      render();
+      return;
+    } else if (act === 'lang') {
+      langMode = el.dataset.mode;
+      render();
+      return;
+    } else if (act === 'cal-prev') {
+      calRef = new Date(calRef.getFullYear(), calRef.getMonth() - 1, 1);
+      render();
+      return;
+    } else if (act === 'cal-next') {
+      calRef = new Date(calRef.getFullYear(), calRef.getMonth() + 1, 1);
+      render();
+      return;
+    } else if (act === 'cal-pick') {
+      selDate = el.dataset.date;
+      rMode = 'day';
+      render();
+      return;
+    } else if (act === 'open-project') {
+      currentProject = id;
+      view = 'project';
+      window.scrollTo(0, 0);
+      render();
+      return;
+    } else if (act === 'back-research') {
+      view = 'research';
+      currentProject = null;
+      render();
+      return;
+    } else if (act === 'go-research') {
+      view = 'research';
+      render();
+      return;
+    } else if (act === 'go-plans') {
+      view = 'plans';
+      window.scrollTo(0, 0);
+      render();
+      return;
+    } else if (act === 'go-work') {
+      view = 'work';
+      window.scrollTo(0, 0);
+      render();
+      return;
+    } else if (act === 'go-settings') {
+      view = 'settings';
+      window.scrollTo(0, 0);
+      render();
+      return;
+    } else if (act === 'tl-toggle') {
+      S.timeline.forEach(function (t) { if (t.id === id) t.done = !t.done; });
+    } else if (act === 'tl-del') {
+      S.timeline = S.timeline.filter(function (t) { return t.id !== id; });
+    } else if (act === 'proj-star') {
+      S.projects.forEach(function (p) { if (p.id === id) { p.starred = !p.starred; p.updated = todayKey(); } });
+    } else if (act === 'proj-done') {
+      S.projects.forEach(function (p) { if (p.id === id) { p.done = !p.done; p.updated = todayKey(); } });
+    } else if (act === 'proj-del') {
+      if (!confirm('删除这个项目？段落、文献、意见会一起删除。')) return;
+      S.projects = S.projects.filter(function (p) { return p.id !== id; });
+      view = 'research';
+      currentProject = null;
+      render();
+      return;
+    } else if (act === 'proj-stage') {
+      S.projects.forEach(function (p) { if (p.id === id) { p.stage = el.dataset.stage; p.updated = todayKey(); } });
+    } else if (act === 'day-toggle') {
+      var dp = S.projects.filter(function (p) { return p.id === el.dataset.pid; })[0];
+      if (!dp) return;
+      var dk = el.dataset.date, iid = el.dataset.id;
+      if (el.dataset.kind === 'mile') {
+        dp.miles.forEach(function (m) { if (m.id === iid) m.done = !m.done; });
+      } else {
+        dp.sections.forEach(function (s) { if (s.id === iid) s.log[dk] = !s.log[dk]; });
+      }
+    } else if (act === 'sec-toggle') {
+      var sp = S.projects.filter(function (p) { return p.id === el.dataset.pid; })[0];
+      if (!sp) return;
+      sp.sections.forEach(function (s) {
+        if (s.id !== el.dataset.id) return;
+        if (s.repeat === 'none') s.done = !s.done;
+        else s.log[todayKey()] = !s.log[todayKey()];
+      });
+    } else if (act === 'sec-del') {
+      S.projects.forEach(function (p) {
+        if (p.id === el.dataset.pid) p.sections = p.sections.filter(function (s) { return s.id !== id; });
+      });
+    } else if (act === 'mile-toggle2') {
+      S.projects.forEach(function (p) {
+        if (p.id !== el.dataset.pid) return;
+        p.miles.forEach(function (m) { if (m.id === id) m.done = !m.done; });
+      });
+    } else if (act === 'mile-del2') {
+      S.projects.forEach(function (p) {
+        if (p.id === el.dataset.pid) p.miles = p.miles.filter(function (m) { return m.id !== id; });
+      });
+    } else if (act === 'ref-del') {
+      S.projects.forEach(function (p) {
+        if (p.id === el.dataset.pid) p.refs = p.refs.filter(function (r) { return r.id !== id; });
+      });
+    } else if (act === 'note-toggle') {
+      S.projects.forEach(function (p) {
+        if (p.id !== el.dataset.pid) return;
+        p.notes.forEach(function (n) { if (n.id === id) n.done = !n.done; });
+      });
+    } else if (act === 'note-del') {
+      S.projects.forEach(function (p) {
+        if (p.id === el.dataset.pid) p.notes = p.notes.filter(function (n) { return n.id !== id; });
+      });
+    } else if (act === 'fin-fetch') {
+      fetchFin();
+      return;
+    } else if (act === 'fin-save') {
+      saveFinDay();
+      return;
+    } else if (act === 'fin-star') {
+      var fdk = finView || todayKey();
+      var fe = S.fin.entries[fdk] || {};
+      fe.star = !fe.star;
+      S.fin.entries[fdk] = fe;
+      save();
+      render();
+      return;
+    } else if (act === 'fin-open') {
+      finView = el.dataset.date;
+      window.scrollTo(0, 0);
+      render();
+      return;
+    } else if (act === 'fin-today') {
+      finView = null;
+      render();
+      return;
+    } else if (act === 'watch-del') {
+      S.fin.watch = S.fin.watch.filter(function (w) { return w.code !== el.dataset.code; });
+    } else if (act === 'meal-del') {
+      S.meals = S.meals || {};
+      S.meals[mealDate] = (S.meals[mealDate] || []).filter(function (m) { return m.id !== id; });
+    } else if (act === 'cost-del') {
+      S.costs = (S.costs || []).filter(function (c) { return c.id !== id; });
+    } else if (act === 'mile-toggle') {
+      S.examMiles.forEach(function (m) { if (m.id === id) m.done = !m.done; });
+    } else if (act === 'mile-del') {
+      S.examMiles = S.examMiles.filter(function (m) { return m.id !== id; });
+    } else if (act === 'teach-toggle') {
+      S.teach.forEach(function (t) { if (t.id === id) t.done = !t.done; });
+    } else if (act === 'teach-del') {
+      S.teach = S.teach.filter(function (t) { return t.id !== id; });
+    } else if (act === 'rp-toggle') {
+      openPapers[id] = !openPapers[id];
+      render();
+      return;
+    } else if (act === 'rp-del') {
+      S.report.papers = S.report.papers.filter(function (p) { return p.id !== id; });
+      delete openPapers[id];
+    } else if (act === 'rp-fetch') {
+      fetchPapers();
+      return;
+    } else if (act === 'rp-top') {
+      addTopJournals();
+      return;
+    } else if (act === 'rp-default') {
+      S.report.term = DEFAULT_TERM;
+      save();
+      render();
+      return;
+    } else if (act === 'rp-clear') {
+      if (!confirm('清空文献列表？拆解内容也会一起删掉。')) return;
+      S.report.papers = [];
+      openPapers = {};
+    } else if (act === 'intl-toggle') {
+      S.intl.forEach(function (t) { if (t.id === id) t.done = !t.done; });
+    } else if (act === 'intl-del') {
+      S.intl = S.intl.filter(function (t) { return t.id !== id; });
+    } else if (act === 'fam-toggle') {
+      S.family[el.dataset.list].forEach(function (t) { if (t.id === id) t.done = !t.done; });
+    } else if (act === 'fam-del') {
+      S.family[el.dataset.list] = S.family[el.dataset.list].filter(function (t) { return t.id !== id; });
+    } else if (act === 'export') {
+      doExport(); return;
+    } else if (act === 'import') {
+      document.getElementById('importFile').click(); return;
+    } else if (act === 'reset') {
+      if (!confirm('确定清空全部数据？此操作无法撤销。')) return;
+      localStorage.removeItem(KEY);
+      S = blank();
+      render();
+      return;
+    } else {
+      return;
+    }
+
+    save();
+    render();
+  });
+
+  main.addEventListener('submit', function (e) {
+    var f = e.target.closest('form[data-act]');
+    if (!f) return;
+    e.preventDefault();
+    var act = f.dataset.act;
+
+    function fv(n) {
+      var el = f.querySelector('[name="' + n + '"]');
+      return el ? String(el.value || '').trim() : '';
+    }
+
+    var pid = f.dataset.pid;
+    var proj = pid ? findProject(pid) : null;
+
+    if (act === 'meal-add') {
+      var mText = fv('text');
+      if (!mText) return;
+      var pRaw = fv('price');
+      S.meals = S.meals || {};
+      var arr = S.meals[mealDate] || [];
+      arr.push({
+        id: uid(),
+        slot: fv('slot') || 'breakfast',
+        text: mText,
+        price: pRaw === '' ? null : Number(pRaw),
+        tags: fv('tags') ? fv('tags').split(/[\/,，\s]+/).filter(Boolean) : [],
+        feel: fv('feel')
+      });
+      S.meals[mealDate] = arr;
+      save();
+      render();
+      return;
+    }
+
+    if (act === 'cost-add') {
+      var cCat = fv('newcat') || fv('cat');
+      var cAmt = Number(fv('amount'));
+      if (!cCat || !(cAmt > 0)) return;
+      S.costs.push({ id: uid(), date: todayKey(), cat: cCat, amount: cAmt, note: fv('note') });
+      save();
+      render();
+      return;
+    }
+
+    if (act === 'tl-add') {
+      var tlTitle = fv('title');
+      if (!tlTitle) return;
+      S.timeline.push({
+        id: uid(),
+        module: f.dataset.module || 'exam',
+        title: tlTitle,
+        date: fv('date'),
+        remind: Number(fv('remind')) || 0,
+        done: false
+      });
+      save();
+      render();
+      return;
+    }
+
+    if (act === 'sec-add') {
+      var txt = fv('text');
+      if (!proj || !txt) return;
+      proj.sections.push({ id: uid(), text: txt, textEn: fv('textEn'), repeat: 'none', done: false, log: {} });
+      proj.updated = todayKey();
+    } else if (act === 'ref-add') {
+      var rt = fv('text');
+      if (!proj || !rt) return;
+      proj.refs.push({ id: uid(), text: rt, textEn: fv('textEn'), url: fv('url') });
+    } else if (act === 'note-add') {
+      var nt = fv('text');
+      if (!proj || !nt) return;
+      proj.notes.push({ id: uid(), text: nt, textEn: fv('textEn'), done: false });
+    } else if (act === 'mile-add2') {
+      var mt = fv('title');
+      if (!proj || !mt) return;
+      proj.miles.push({ id: uid(), title: mt, titleEn: fv('titleEn'), date: fv('date'), done: false });
+      proj.updated = todayKey();
+    } else if (act === 'proj-add') {
+      var pt = fv('title');
+      if (!pt) return;
+      S.projects.push(mkProject(pt, '论文'));
+    } else if (act === 'watch-add') {
+      var raw = fv('code');
+      var sec = toSecid(raw);
+      if (!sec) {
+        var m1 = document.getElementById('finMsg');
+        if (m1) m1.textContent = '请输入 6 位股票代码，如 600276';
+        return;
+      }
+      if (!S.fin.watch.some(function (w) { return w.code === sec; })) {
+        S.fin.watch.push({ code: sec, name: '' });
+      }
+    } else {
+      var val = fv('text') || fv('title');
+      if (!val) return;
+      var k = todayKey();
+      var dv = ensureDay(k);
+      if (act === 'todo-add') {
+        dv.todos.push({ id: uid(), text: val, cat: f.dataset.cat || '工作', done: false });
+      } else if (act === 'mile-add') {
+        S.examMiles.push({ id: uid(), text: val, done: false });
+      } else if (act === 'teach-add') {
+        S.teach.push({ id: uid(), text: val, done: false });
+      } else if (act === 'intl-add') {
+        S.intl.push({ id: uid(), text: val, done: false });
+      } else if (act === 'fam-add') {
+        S.family[f.dataset.list].push({ id: uid(), text: val, done: false });
+      }
+    }
+    save();
+    render();
+  });
+
+  function onField(e) {
+    var el = e.target.closest('[data-field]');
+    if (!el) return;
+    var v = el.value;
+    var f = el.dataset.field;
+
+    if (f === 'push') {
+      ensureDay(todayKey()).push[el.dataset.key] = v;
+    } else if (f === 'wk-note') {
+      if (S.weekly[el.dataset.wk]) S.weekly[el.dataset.wk].note = v;
+    } else if (f === 'cloud-url' || f === 'cloud-key') {
+      cloudCfg()[f === 'cloud-url' ? 'url' : 'key'] = v.trim();
+      localStorage.setItem(KEY, JSON.stringify(S));
+      return;
+    } else if (f === 'sync-url' || f === 'sync-token') {
+      syncCfg()[f === 'sync-url' ? 'url' : 'token'] = v.trim();
+      localStorage.setItem(KEY, JSON.stringify(S));
+      return;
+    } else if (f === 'meal-date') {
+      mealDate = v || todayKey();
+      render();
+      return;
+    } else if (f === 'meal-text' || f === 'meal-price' || f === 'meal-tags' || f === 'meal-feel') {
+      S.meals = S.meals || {};
+      var mArr = S.meals[mealDate] || [];
+      mArr.forEach(function (m) {
+        if (m.id !== el.dataset.id) return;
+        if (f === 'meal-text') m.text = v;
+        else if (f === 'meal-price') m.price = v === '' ? null : Number(v);
+        else if (f === 'meal-tags') m.tags = v ? v.split(/[\/,，\s]+/).filter(Boolean) : [];
+        else m.feel = v;
+      });
+      S.meals[mealDate] = mArr;
+      if (f === 'meal-price') {
+        var sumEl = document.querySelector('#mealsCard .chead .aside');
+        if (sumEl) sumEl.textContent = '当日合计 ' + yuan(mealSum(mealDate));
+      }
+    } else if (f === 'weekly') {
+      S.family.weekly[keyOf(weekStart())] = v;
+    } else if (f === 'examDate') {
+      S.settings.examDate = v || '2027-07-01';
+    } else if (f === 'term') {
+      S.report.term = v;
+    } else if (f === 'rp-note') {
+      S.report.papers.forEach(function (p) {
+        if (p.id !== el.dataset.id) return;
+        p.note = p.note || { q: '', m: '', c: '', t: '', w: '' };
+        p.note[el.dataset.k] = v;
+      });
+    } else if (f === 'proj-title') {
+      var pp = findProject(el.dataset.id);
+      if (pp) { pp.title = v || '未命名项目'; pp.updated = todayKey(); }
+    } else if (f === 'proj-version') {
+      var pv = findProject(el.dataset.id);
+      if (pv) pv.version = v;
+    } else if (f === 'proj-title-en') {
+      var pe = findProject(el.dataset.id);
+      if (pe) pe.titleEn = v;
+    } else if (f === 'tl-title' || f === 'tl-date' || f === 'tl-remind') {
+      S.timeline.forEach(function (t) {
+        if (t.id !== el.dataset.id) return;
+        if (f === 'tl-title') t.title = v || t.title;
+        else if (f === 'tl-date') t.date = v;
+        else t.remind = Number(v) || 0;
+      });
+    } else if (f === 'sec-zh' || f === 'sec-en' || f === 'mile-zh' || f === 'mile-en' || f === 'ref-zh' || f === 'ref-en' || f === 'note-zh' || f === 'note-en') {
+      var bp = findProject(el.dataset.pid);
+      if (bp) {
+        var parts = f.split('-');
+        var coll = parts[0] === 'sec' ? bp.sections : parts[0] === 'mile' ? bp.miles : parts[0] === 'ref' ? bp.refs : bp.notes;
+        var isEn = parts[1] === 'en';
+        coll.forEach(function (it) {
+          if (it.id !== el.dataset.id) return;
+          if (parts[0] === 'mile') it[isEn ? 'titleEn' : 'title'] = v;
+          else it[isEn ? 'textEn' : 'text'] = v;
+        });
+      }
+    } else if (f === 'sec-repeat') {
+      var pr = findProject(el.dataset.pid);
+      if (pr) pr.sections.forEach(function (s) { if (s.id === el.dataset.id) s.repeat = v; });
+    } else if (f === 'fin-points' || f === 'fin-risks' || f === 'fin-view') {
+      var tk = finView || todayKey();
+      var fe = S.fin.entries[tk] || {};
+      fe[f === 'fin-points' ? 'points' : f === 'fin-risks' ? 'risks' : 'view'] = v;
+      S.fin.entries[tk] = fe;
+    } else {
+      return;
+    }
+    save();
+  }
+
+  main.addEventListener('input', onField);
+  main.addEventListener('change', onField);
+
+  main.addEventListener('input', function (e) {
+    if (e.target.id !== 'qbox') return;
+    searchQ = e.target.value.trim();
+    var box = document.getElementById('qres');
+    if (box) box.innerHTML = searchResultsHtml(searchQ);
+  });
+
+  document.addEventListener('blur', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-edit="todo"]') : null;
+    if (!el) return;
+    var txt = (el.textContent || '').trim();
+    if (!txt) { render(); return; }
+    var dv = ensureDay(todayKey());
+    var found = false;
+    dv.todos.forEach(function (t) {
+      if (t.id !== el.dataset.id) return;
+      found = true;
+      t.text = txt;
+    });
+    if (found) save();
+  }, true);
+
+  /* ---------------- 导入导出 ---------------- */
+
+  function doExport() {
+    var data = JSON.stringify(S, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nancy-workbench-' + keyOf(new Date()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  document.getElementById('importFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result);
+        if (!obj || typeof obj !== 'object' || (!obj.days && !obj.projects && !obj.papers)) {
+          alert('这个文件看起来不是工作台导出的数据');
+          return;
+        }
+        if (!confirm('导入会覆盖当前设备上的全部数据，继续？')) return;
+        S = normalize(obj);
+        save();
+        render();
+        alert('导入完成');
+      } catch (err) {
+        alert('解析失败：' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ---------------- 启动 ---------------- */
+
+  render();
+  loadPushIndex();
+  autoLive();
+  if (syncBase()) syncNow(true);
+  if (cloudReady()) cloudSync(true);
+})();
+</script>
+</body>
+</html>

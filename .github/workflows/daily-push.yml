@@ -1,0 +1,59 @@
+name: daily-push
+
+# 每天北京时间 07:30 在 GitHub 云端运行（UTC 23:30），不依赖本地电脑
+on:
+  schedule:
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 计算北京日期
+        run: echo "DATE=$(date -u -d '+8 hours' +%F)" >> "$GITHUB_ENV"
+
+      - name: 抓取并生成当日推送
+        run: python scripts/daily_push.py --date "$DATE"
+
+      - name: AI 补写中文（未配置 AI_KEY 时自动跳过）
+        env:
+          AI_KEY: ${{ secrets.AI_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+        run: python scripts/ai_fill.py --date "$DATE"
+
+      - name: 输出当日抓取日志
+        run: |
+          ls -1 pushes | grep "$DATE" || true
+          cat pushes/_fetch_log.json || echo "未生成 _fetch_log.json"
+
+      - name: 同步站点首页
+        run: cp nancy-workbench.html index.html
+
+      - name: 提交回仓库
+        run: |
+          git config user.name "workbench-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add pushes index.html
+          if git diff --staged --quiet; then
+            echo "无变化"
+          else
+            git commit -m "daily: $DATE"
+            git push
+          fi
