@@ -32,11 +32,11 @@ jobs:
       - name: 抓取并生成当日推送
         run: python scripts/daily_push.py --date "$DATE"
 
-      - name: AI 补写中文（默认用 GitHub 自带模型，未授权时自动跳过）
+      - name: AI 补写中文（默认 DeepSeek，未配置 AI_KEY 时自动跳过）
         env:
-          AI_KEY: ${{ secrets.AI_KEY || github.token }}
-          AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://models.github.ai/inference' }}
-          AI_MODEL: ${{ vars.AI_MODEL || 'openai/gpt-4o-mini' }}
+          AI_KEY: ${{ secrets.AI_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://api.deepseek.com/v1' }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-chat' }}
         run: python scripts/ai_fill.py --date "$DATE"
 
       - name: 输出当日抓取日志
