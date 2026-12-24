@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,11 +55,25 @@ def chat(messages, key, base, model, timeout=90):
     req = urllib.request.Request(
         base.rstrip("/") + "/chat/completions",
         data=body,
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + key},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + key,
+            "Accept": "application/json",
+            "User-Agent": "nancy-workbench/1.0",
+        },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read().decode("utf-8")
+            status = r.status
+    except urllib.error.HTTPError as e:
+        print("  HTTP %s %s: %s" % (e.code, e.reason, e.read()[:300]))
+        raise
+    if not raw.strip():
+        print("  空响应，HTTP %s，URL %s" % (status, base.rstrip("/") + "/chat/completions"))
+        raise ValueError("empty body")
+    data = json.loads(raw)
     return (data.get("choices") or [{}])[0].get("message", {}).get("content", "")
 
 
