@@ -1792,7 +1792,7 @@
   function niceErr(msg) {
     var s = String(msg || '');
     if (/Failed to fetch|NetworkError|Load failed|Network request failed|timed out/i.test(s)) {
-      return '手机网络连不上 PubMed（国内常被拦截），以云端 07:30 的自动数据为准';
+      return '实时文献接口暂时连不上，以云端 07:30 的自动数据为准';
     }
     return s;
   }
@@ -1803,7 +1803,7 @@
     if (LIVE_BUSY[kind]) return '正在从 PubMed 拉取最新文献…';
     var n = 0;
     if (d && d.groups) d.groups.forEach(function (g) { n += (g.items || []).length; });
-    var parts = ['数据源：PubMed 实时接口'];
+    var parts = ['数据源：Europe PMC / PubMed 实时接口'];
     parts.push(d ? '上次刷新 ' + d.at : '尚未拉取');
     if (d) parts.push('共 ' + n + ' 篇');
     if (lg && !lg.ok) parts.push('上次失败：' + niceErr(lg.msg) + '（' + lg.at + '）');
@@ -1812,7 +1812,7 @@
 
   function liveBody(kind) {
     var d = LIVE[kind] || (S.live && S.live[kind]);
-    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」从 PubMed 拉取；若手机网络连不上 PubMed，直接看下方云端推送即可（每日 07:30 自动生成，不依赖手机刷新）。</p>';
+    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」实时拉取（Europe PMC 优先，失败自动回退 PubMed）；若都连不上，直接看下方云端推送即可（每日 07:30 自动生成）。</p>';
     return d.groups.map(function (g) {
       var head = '<div class="livelbl">' + esc(g.label) + '</div>';
       if (!g.items || !g.items.length) return '<div class="livegrp">' + head + '<p class="empty">近 14 天无匹配</p></div>';
@@ -1834,6 +1834,92 @@
     if (body) body.innerHTML = liveBody(kind);
     var bar = document.getElementById('livebar-' + kind);
     if (bar) bar.innerHTML = liveStatusText(kind);
+  }
+
+  /* Europe PMC（PubMed 全文镜像，国内可直连）—— 一次请求即得标题、期刊、摘要 */
+  function isoDaysAgo(n) {
+    var d = new Date(Date.now() - n * 86400000);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function epmcFieldPhrase(p, field) {
+    var str = String(p || ''), pre = '';
+    var m = /^(AND|OR|NOT)\s+/i.exec(str);
+    if (m) { pre = m[0]; str = str.slice(pre.length); }
+    if (str.charAt(0) !== '"') str = '"' + str + '"';
+    return pre + field + str;
+  }
+
+  /* 把 PubMed 的后缀语法（xxx[Title]）转成 Europe PMC 的前缀语法（TITLE:"xxx"） */
+  function epmcQuery(term) {
+    var s = String(term || '');
+    s = s.replace(/([A-Za-z0-9*.\-_]+(?:\s+[A-Za-z0-9*.\-_]+)*|"[^"]+")\s*\[Title\/Abstract\]/g, function (m, p) {
+      return epmcFieldPhrase(p, 'TITLE_ABS:');
+    });
+    s = s.replace(/([A-Za-z0-9*.\-_]+(?:\s+[A-Za-z0-9*.\-_]+)*|"[^"]+")\s*\[Title\]/g, function (m, p) {
+      return epmcFieldPhrase(p, 'TITLE:');
+    });
+    return s;
+  }
+
+  function epmcSearch(term) {
+    var q = epmcQuery(term) + ' AND FIRST_PDATE:[' + isoDaysAgo(14) + ' TO ' + isoDaysAgo(0) + ']';
+    var u = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core' +
+      '&pageSize=8&query=' + encodeURIComponent(q);
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error('EuropePMC HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var list = (j.resultList && j.resultList.result) || [];
+      var items = [];
+      list.forEach(function (rec) {
+        if (!rec.pmid) return;
+        var jn = rec.journalTitle || ((rec.journalInfo || {}).journal || {}).title || '';
+        var abs = (rec.abstractText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900);
+        items.push({
+          pmid: rec.pmid,
+          title: (rec.title || '').replace(/\.$/, ''),
+          journal: jn,
+          ifv: liveIF(jn),
+          date: rec.firstPublicationDate || rec.pubYear || '',
+          doi: rec.doi || '',
+          abs: abs
+        });
+      });
+      items.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      return items;
+    });
+  }
+
+  /* 单个方向的取文：先走 Europe PMC，失败再回退 NCBI eutils */
+  function liveOneDir(kind, d) {
+    return epmcSearch(d[1]).then(function (items) {
+      if (!items.length) throw new Error('empty');
+      return { label: d[0], items: items.slice(0, kind === 'radar' ? 1 : 2) };
+    }).catch(function () {
+      return pmSearch(d[1]).then(function (ids) {
+        ids = ids.slice(0, 4);
+        if (!ids.length) return { label: d[0], items: [] };
+        return Promise.all([pmSummary(ids), pmAbstract(ids)]).then(function (res) {
+          var sum = res[0] || {}, abs = res[1] || {};
+          var items = [];
+          ids.forEach(function (pm) {
+            var rec = sum[pm];
+            if (!rec) return;
+            var jn = rec.fulljournalname || rec.source || '';
+            var doi = '';
+            (rec.articleids || []).forEach(function (a) { if (a.idtype === 'doi') doi = a.value; });
+            var tx = (abs[pm] || '').slice(0, 900);
+            if (tx.length < 200) return;
+            items.push({
+              pmid: pm, title: (rec.title || '').replace(/\.$/, ''), journal: jn,
+              ifv: liveIF(jn), date: rec.pubdate || '', doi: doi, abs: tx
+            });
+          });
+          return { label: d[0], items: items.slice(0, kind === 'radar' ? 1 : 2) };
+        });
+      });
+    });
   }
 
   function pmSearch(term) {
@@ -1883,30 +1969,7 @@
     LIVE_BUSY[kind] = true;
     livePaint(kind);
     var dirs = LIVE_DIRS[kind] || [];
-    var jobs = dirs.map(function (d) {
-      return pmSearch(d[1]).then(function (ids) {
-        ids = ids.slice(0, 4);
-        if (!ids.length) return { label: d[0], items: [] };
-        return Promise.all([pmSummary(ids), pmAbstract(ids)]).then(function (res) {
-          var sum = res[0] || {}, abs = res[1] || {};
-          var items = [];
-          ids.forEach(function (pm) {
-            var rec = sum[pm];
-            if (!rec) return;
-            var jn = rec.fulljournalname || rec.source || '';
-            var doi = '';
-            (rec.articleids || []).forEach(function (a) { if (a.idtype === 'doi') doi = a.value; });
-            var tx = (abs[pm] || '').slice(0, 900);
-            if (tx.length < 200) return;
-            items.push({
-              pmid: pm, title: (rec.title || '').replace(/\.$/, ''), journal: jn,
-              ifv: liveIF(jn), date: rec.pubdate || '', doi: doi, abs: tx
-            });
-          });
-          return { label: d[0], items: items.slice(0, kind === 'radar' ? 1 : 2) };
-        });
-      });
-    });
+    var jobs = dirs.map(function (d) { return liveOneDir(kind, d); });
 
     Promise.all(jobs).then(function (groups) {
       var n = 0;
