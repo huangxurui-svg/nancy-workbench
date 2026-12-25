@@ -1480,11 +1480,13 @@
   var PUSH_INDEX = null;
   var PUSH_CACHE = {};
   var PUSH_ERR = '';
+  var PUSH_LOADED_AT = 0;
 
-  function loadPushIndex() {
-    if (PUSH_INDEX) return;
+  function loadPushIndex(force) {
+    if (PUSH_INDEX && !force) return;
     PUSH_INDEX = [];
-    fetch('pushes/index.json?t=' + Date.now())
+    PUSH_ERR = '';
+    fetch('pushes/index.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('404');
         return r.json();
@@ -1492,14 +1494,23 @@
       .then(function (j) {
         PUSH_INDEX = (Array.isArray(j) ? j : j.files || []).slice();
         PUSH_INDEX.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        PUSH_LOADED_AT = Date.now();
         autoWeekly();
         render();
       })
       .catch(function () {
         PUSH_ERR = '未读到 pushes/index.json。本地双击打开时浏览器禁止读取文件，请通过网站地址访问。';
+        PUSH_LOADED_AT = Date.now();
         render();
       });
   }
+
+  /* 页面从后台切回时，若超过 10 分钟则重新拉取索引，避免长期挂着看到旧内容 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - PUSH_LOADED_AT > 10 * 60 * 1000) {
+      loadPushIndex(true);
+    }
+  });
 
   function mdInline(s) {
     s = esc(s);
@@ -1692,7 +1703,7 @@
       items.slice(0, 3).forEach(function (f) { loadPushFile(f.file); });
     }
 
-    return foldCard(title, hint || '每日 07:30 自动生成',
+    return foldCard(title, (hint || '每日 07:30 自动生成') + (items.length ? ' ｜ 最新 ' + items[0].date : ''),
       (pre || '') + body + (extra || ''), secId);
   }
 
@@ -1778,6 +1789,14 @@
     return logs[0] || null;
   }
 
+  function niceErr(msg) {
+    var s = String(msg || '');
+    if (/Failed to fetch|NetworkError|Load failed|Network request failed|timed out/i.test(s)) {
+      return '手机网络连不上 PubMed（国内常被拦截），以云端 07:30 的自动数据为准';
+    }
+    return s;
+  }
+
   function liveStatusText(kind) {
     var d = LIVE[kind] || (S.live && S.live[kind]);
     var lg = liveLastLog(kind);
@@ -1787,13 +1806,13 @@
     var parts = ['数据源：PubMed 实时接口'];
     parts.push(d ? '上次刷新 ' + d.at : '尚未拉取');
     if (d) parts.push('共 ' + n + ' 篇');
-    if (lg && !lg.ok) parts.push('上次失败：' + lg.msg + '（' + lg.at + '）');
+    if (lg && !lg.ok) parts.push('上次失败：' + niceErr(lg.msg) + '（' + lg.at + '）');
     return esc(parts.join(' ｜ '));
   }
 
   function liveBody(kind) {
     var d = LIVE[kind] || (S.live && S.live[kind]);
-    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」从 PubMed 拉取；手机联网即可，不依赖电脑。</p>';
+    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」从 PubMed 拉取；若手机网络连不上 PubMed，直接看下方云端推送即可（每日 07:30 自动生成，不依赖手机刷新）。</p>';
     return d.groups.map(function (g) {
       var head = '<div class="livelbl">' + esc(g.label) + '</div>';
       if (!g.items || !g.items.length) return '<div class="livegrp">' + head + '<p class="empty">近 14 天无匹配</p></div>';
@@ -1899,7 +1918,7 @@
       livePaint(kind);
     }).catch(function (e) {
       var msg = (e && e.message) || '网络异常';
-      logFetch(kind, false, msg);
+      logFetch(kind, false, niceErr(msg));
       livePaint(kind);
     }).then(function () {
       LIVE_BUSY[kind] = false;
