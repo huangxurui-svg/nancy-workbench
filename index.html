@@ -1482,7 +1482,7 @@
   var PUSH_ERR = '';
   var PUSH_LOADED_AT = 0;
 
-  function loadPushIndex(force) {
+  function loadPushIndex(force, afterSec) {
     if (PUSH_INDEX && !force) return;
     PUSH_INDEX = [];
     PUSH_ERR = '';
@@ -1497,6 +1497,7 @@
         PUSH_LOADED_AT = Date.now();
         autoWeekly();
         render();
+        if (afterSec) goSec(view, afterSec);
       })
       .catch(function () {
         PUSH_ERR = '未读到 pushes/index.json。本地双击打开时浏览器禁止读取文件，请通过网站地址访问。';
@@ -1798,21 +1799,16 @@
   }
 
   function liveStatusText(kind) {
-    var d = LIVE[kind] || (S.live && S.live[kind]);
-    var lg = liveLastLog(kind);
-    if (LIVE_BUSY[kind]) return '正在从 PubMed 拉取最新文献…';
-    var n = 0;
-    if (d && d.groups) d.groups.forEach(function (g) { n += (g.items || []).length; });
-    var parts = ['数据源：Europe PMC / PubMed 实时接口'];
-    parts.push(d ? '上次刷新 ' + d.at : '尚未拉取');
-    if (d) parts.push('共 ' + n + ' 篇');
-    if (lg && !lg.ok) parts.push('上次失败：' + niceErr(lg.msg) + '（' + lg.at + '）');
+    var latest = (PUSH_INDEX && PUSH_INDEX.length) ? PUSH_INDEX[0].date : '';
+    var parts = ['数据源：云端每日 07:30 自动生成'];
+    parts.push(latest ? '最新 ' + latest : '尚未同步');
+    if (PUSH_LOADED_AT) parts.push('页面加载 ' + new Date(PUSH_LOADED_AT).toTimeString().slice(0, 5));
     return esc(parts.join(' ｜ '));
   }
 
   function liveBody(kind) {
     var d = LIVE[kind] || (S.live && S.live[kind]);
-    if (!d || !d.groups) return '<p class="empty">点下方「🔄 刷新最新文献」实时拉取（Europe PMC 优先，失败自动回退 PubMed）；若都连不上，直接看下方云端推送即可（每日 07:30 自动生成）。</p>';
+    if (!d || !d.groups) return '<p class="empty">云端数据在下方，已随页面自动加载；点「🔄 重载云端最新」可立即重新获取。</p>';
     return d.groups.map(function (g) {
       var head = '<div class="livelbl">' + esc(g.label) + '</div>';
       if (!g.items || !g.items.length) return '<div class="livegrp">' + head + '<p class="empty">近 14 天无匹配</p></div>';
@@ -1990,21 +1986,15 @@
   }
 
   function liveSection(kind) {
+    var sec = kind === 'radar' ? 'sec-radar' : 'sec-clinical';
     return '<div class="livebar" id="livebar-' + kind + '">' + liveStatusText(kind) + '</div>' +
-      '<div style="margin:0 0 10px"><button class="btn-ghost" data-act="live-fetch" data-kind="' + kind +
-        '">🔄 刷新最新文献</button></div>' +
+      '<div style="margin:0 0 10px"><button class="btn-ghost" data-act="push-reload" data-sec="' + sec +
+        '">🔄 重载云端最新</button></div>' +
       '<div id="live-' + kind + '">' + liveBody(kind) + '</div>';
   }
 
   function autoLive() {
-    if (view !== 'work') return;
-    ['radar', 'clinical'].forEach(function (kind) {
-      var d = LIVE[kind] || (S.live && S.live[kind]);
-      if (LIVE_AUTO[kind]) return;
-      if (d && d.at && d.at.slice(0, 10) === todayKey()) return;
-      LIVE_AUTO[kind] = todayKey();
-      liveLoad(kind);
-    });
+    return;
   }
 
   /* ---------------- 时间线 ---------------- */
@@ -3919,8 +3909,9 @@
       syncNow(false);
       return;
     }
-    if (act === 'live-fetch') {
-      liveLoad(el.dataset.kind);
+    if (act === 'push-reload') {
+      PUSH_CACHE = {};
+      loadPushIndex(true, el.dataset.sec || '');
       return;
     }
     if (act === 'wk-gen') {
