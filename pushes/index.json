@@ -1,5 +1,53 @@
 [
   {
+    "date": "2026-12-26",
+    "module": "toutiao",
+    "file": "2026-12-26_toutiao.md",
+    "title": "国内外资讯"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "study",
+    "file": "2026-12-26_study.md",
+    "title": "心内科每日学习"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "research",
+    "file": "2026-12-26_research.md",
+    "title": "四篇课题相关文献"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "radar",
+    "file": "2026-12-26_radar.md",
+    "title": "每日文献雷达"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "patient",
+    "file": "2026-12-26_patient.md",
+    "title": "患者科普选题库"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "finance",
+    "file": "2026-12-26_finance.md",
+    "title": "医药投资向金融简讯"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "english",
+    "file": "2026-12-26_english.md",
+    "title": "英语学习打卡"
+  },
+  {
+    "date": "2026-12-26",
+    "module": "clinical",
+    "file": "2026-12-26_clinical.md",
+    "title": "心内科最新资讯"
+  },
+  {
     "date": "2026-12-25",
     "module": "toutiao",
     "file": "2026-12-25_toutiao.md",
