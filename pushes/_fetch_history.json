@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-28",
+    "at": "2026-12-27 23:58:08",
+    "ok": [
+      "clinical",
+      "research",
+      "radar",
+      "study",
+      "patient",
+      "finance",
+      "english",
+      "toutiao"
+    ],
+    "failed": []
+  },
+  {
     "date": "2026-12-27",
     "at": "2026-12-26 23:56:46",
     "ok": [
